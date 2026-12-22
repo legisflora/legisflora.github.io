@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fundamentalis"
+version = "0.1.0"
+description = "Parte de um julgado brasileiro e encontra a doutrina ligada a ele"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Breno Oto da Silva"}]
+
+[project.scripts]
+fundamentalis = "fundamentalis.cli:main"
+
+[tool.setuptools]
+packages = ["fundamentalis"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

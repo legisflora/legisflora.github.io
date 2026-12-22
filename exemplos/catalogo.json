@@ -1,0 +1,460 @@
+{
+ "nota": "Metadados reais do OpenAlex (CC0), consultados em 22/12/2026. 'origem' indica a consulta que trouxe o registro.",
+ "obras": [
+  {
+   "id": "https://openalex.org/W2121966608",
+   "doi": null,
+   "titulo": "What Privacy Is For",
+   "ano": 2012,
+   "tipo": "article",
+   "autores": [
+    "Julie E. Cohen"
+   ],
+   "revista": "Scholarship - GEORGETOWN LAW (Georgetown University)",
+   "link": "https://scholarship.law.georgetown.edu/facpub/2526",
+   "pdf": "https://scholarship.law.georgetown.edu/context/facpub/article/3544/viewcontent/CohenJ_What_Privacy_Is_For.pdf",
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "citada"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3211613715",
+   "doi": "https://doi.org/10.1093/oso/9780190939045.003.0002",
+   "titulo": "What Privacy Is",
+   "ano": 2021,
+   "tipo": "article",
+   "autores": [
+    "Neil Richards"
+   ],
+   "revista": "Oxford University Press eBooks",
+   "link": "https://doi.org/10.1093/oso/9780190939045.003.0002",
+   "pdf": null,
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "citada"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3022642965",
+   "doi": "https://doi.org/10.1177/1748048518757121",
+   "titulo": "Towards digital constitutionalism? Mapping attempts to craft an Internet Bill of Rights",
+   "ano": 2018,
+   "tipo": "article",
+   "autores": [
+    "Dennis Redeker",
+    "Lex Gill",
+    "Urs Gasser"
+   ],
+   "revista": "International Communication Gazette",
+   "link": "https://doi.org/10.1177/1748048518757121",
+   "pdf": "https://dash.harvard.edu/bitstreams/7312037d-deec-6bd4-e053-0100007fdf3b/download",
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "citada"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3005368505",
+   "doi": null,
+   "titulo": "Proteção de dados pessoais : a função e os limites do consentimento",
+   "ano": 2019,
+   "tipo": "article",
+   "autores": [
+    "Bruno Ricardo Bioni"
+   ],
+   "revista": "",
+   "link": "https://bibliotecadigital.tse.jus.br/xmlui/handle/bdtse/5973",
+   "pdf": null,
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "citada"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2087420348",
+   "doi": "https://doi.org/10.11606/issn.2318-8235.v88i0p439-459",
+   "titulo": "Sigilo de dados: o direito à privacidade e os limites à função fiscalizadora do Estado",
+   "ano": 1993,
+   "tipo": "article",
+   "autores": [
+    "Tércio Sampaio Ferraz Júnior"
+   ],
+   "revista": "Revista da Faculdade de Direito Universidade de São Paulo",
+   "link": "https://doi.org/10.11606/issn.2318-8235.v88i0p439-459",
+   "pdf": "https://www.revistas.usp.br/rfdusp/article/download/67231/69841",
+   "licenca": "cc-by-nc-sa",
+   "resumo": "",
+   "origem": [
+    "citada"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2925808557",
+   "doi": "https://doi.org/10.30899/dfj.v12i39.655",
+   "titulo": "Habeas data e autodeterminação informativa",
+   "ano": 2019,
+   "tipo": "article",
+   "autores": [
+    "Laura Schertel Mendes"
+   ],
+   "revista": "Revista Brasileira de Direitos Fundamentais & Justiça",
+   "link": "https://doi.org/10.30899/dfj.v12i39.655",
+   "pdf": "https://dfj.emnuvens.com.br/dfj/article/download/655/905",
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "citada",
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4395676388",
+   "doi": "https://doi.org/10.55905/oelv22n4-193",
+   "titulo": "O direito à proteção de dados no julgamento da ADI Nº 6387: reflexão acerca da teoria da igualdade política de Ronald Dworkin",
+   "ano": 2024,
+   "tipo": "article",
+   "autores": [
+    "Willian Gomes da Costa",
+    "Silvio Barbosa do Passo",
+    "Mônica Mota Tassigny"
+   ],
+   "revista": "Observatório de la Economía Latinoamericana",
+   "link": "https://doi.org/10.55905/oelv22n4-193",
+   "pdf": "https://ojs.observatoriolatinoamericano.com/ojs/index.php/olel/article/download/4347/2915",
+   "licenca": "cc-by-nc",
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3153368619",
+   "doi": "https://doi.org/10.37963/iberc.v4i1.150",
+   "titulo": "O dano moral 'in re ipsa' e o tratamento indevido de dados sob o prisma dos julgados: REsp 1.758.799/MG e ADI 6387 MC-REF",
+   "ano": 2021,
+   "tipo": "article",
+   "autores": [
+    "João Victor Gontijo Cardoso"
+   ],
+   "revista": "Revista IBERC",
+   "link": "https://doi.org/10.37963/iberc.v4i1.150",
+   "pdf": "https://revistaiberc.responsabilidadecivil.org/iberc/article/download/150/126",
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3119371525",
+   "doi": "https://doi.org/10.30899/dfj.v14i1.1031",
+   "titulo": "Dados e o Vírus: Tensões jurídicas em torno da adoção de tecnologias de combate à Covid-19",
+   "ano": 2020,
+   "tipo": "article",
+   "autores": [
+    "Rafael Augusto Zanatta",
+    "Bruno Bioni",
+    "Clara Iglesias Keller",
+    "Iasmine Favaro"
+   ],
+   "revista": "Revista Brasileira de Direitos Fundamentais & Justiça",
+   "link": "https://doi.org/10.30899/dfj.v14i1.1031",
+   "pdf": "https://dfj.emnuvens.com.br/dfj/article/download/1031/1002",
+   "licenca": "cc-by-nc-nd",
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3124544984",
+   "doi": null,
+   "titulo": "Direito fundamental à proteção de dados no contexto do julgamento da Ação Direta de Inconstitucionalidade 6387",
+   "ano": 2020,
+   "tipo": "article",
+   "autores": [
+    "Erik Queiroz dos Santos",
+    "Thiago Werlem Paz da Silva",
+    "Pedro Rafael Malveira Deocleciano"
+   ],
+   "revista": "",
+   "link": "http://reservas.fcrs.edu.br/index.php/eipj/article/download/4073/3555",
+   "pdf": null,
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4405622078",
+   "doi": "https://doi.org/10.55839/2318-8650revparrpv33n2pa137-164",
+   "titulo": "Comunicação de sistemas no contexto da sociedade da informação: da reestruturação do modo de produção do direito",
+   "ano": 2024,
+   "tipo": "article",
+   "autores": [
+    "Dirceu Pereira Siqueira",
+    "Juvêncio Borges Silva",
+    "Lucimara Plaza Tena"
+   ],
+   "revista": "Paradigma",
+   "link": "https://doi.org/10.55839/2318-8650revparrpv33n2pa137-164",
+   "pdf": "https://revistas.unaerp.br/paradigma/article/download/3379/2510",
+   "licenca": "cc-by-nc",
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4390581549",
+   "doi": "https://doi.org/10.55905/cuadv16n1-017",
+   "titulo": "Liberdade de expressão na internet versus proteção da privacidade e dos dados pessoais online: regulação normativa brasileira e jurisprudência do Supremo Tribunal Federal",
+   "ano": 2024,
+   "tipo": "article",
+   "autores": [
+    "Carlo José Napolitano",
+    "Tatiana Stroppa"
+   ],
+   "revista": "Cuadernos de Educación y Desarrollo",
+   "link": "https://doi.org/10.55905/cuadv16n1-017",
+   "pdf": "https://ojs.europubpublications.com/ojs/index.php/ced/article/download/2572/2031",
+   "licenca": "cc-by-nc",
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4417425988",
+   "doi": "https://doi.org/10.51359/2675-7354.2025.268465",
+   "titulo": "Jurisdição constitucional em tempos de algoritmização: limites e possibilidades para a proteção de direitos fundamentais no ambiente digital",
+   "ano": 2025,
+   "tipo": "article",
+   "autores": [
+    "Bruna Lourena de Lima Dantas",
+    "José Carlos da Silva Filho"
+   ],
+   "revista": "Estudos Universitários",
+   "link": "https://doi.org/10.51359/2675-7354.2025.268465",
+   "pdf": "https://periodicos.ufpe.br/revistas/estudosuniversitarios/article/download/268465/51170",
+   "licenca": "cc-by",
+   "resumo": "",
+   "origem": [
+    "mencao"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4317645899",
+   "doi": "https://doi.org/10.30612/videre.v14i19.15629",
+   "titulo": "O direito fundamental à proteção de dados pessoais: análise da decisão paradigmática do STF na ADI 6.387-DF",
+   "ano": 2022,
+   "tipo": "article",
+   "autores": [
+    "Zulmar Antonio Fachin"
+   ],
+   "revista": "Revista Videre",
+   "link": "https://doi.org/10.30612/videre.v14i19.15629",
+   "pdf": "https://ojs.ufgd.edu.br/index.php/videre/article/download/15629/8789",
+   "licenca": "cc-by-nc-sa",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3079850341",
+   "doi": "https://doi.org/10.30899/dfj.v14i42.875",
+   "titulo": "PROTEÇÃO DE DADOS PESSOAIS COMO DIREITO FUNDAMENTAL NA CONSTITUIÇÃO FEDERAL BRASILEIRA DE 1988",
+   "ano": 2020,
+   "tipo": "article",
+   "autores": [
+    "Ingo Wolfgang Sarlet"
+   ],
+   "revista": "Revista Brasileira de Direitos Fundamentais & Justiça",
+   "link": "https://doi.org/10.30899/dfj.v14i42.875",
+   "pdf": "https://dfj.emnuvens.com.br/dfj/article/download/875/985",
+   "licenca": "cc-by-nc-nd",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3087882449",
+   "doi": "https://doi.org/10.21783/rei.v6i2.521",
+   "titulo": "PROTEÇÃO DE DADOS PARA ALÉM DO CONSENTIMENTO: tendências contemporâneas de materialização",
+   "ano": 2020,
+   "tipo": "article",
+   "autores": [
+    "Laura Schertel Mendes",
+    "Gabriel Campos Soares da Fonseca"
+   ],
+   "revista": "REI - Revista Estudos Institucionais",
+   "link": "https://doi.org/10.21783/rei.v6i2.521",
+   "pdf": "https://www.estudosinstitucionais.com/REI/article/download/521/510",
+   "licenca": "cc-by",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4206026578",
+   "doi": "https://doi.org/10.22456/0104-6594.113663",
+   "titulo": "Política de cookies e a “crise do consentimento”: Lei Geral de Proteção de Dados e a autodeterminação informativa",
+   "ano": 2021,
+   "tipo": "article",
+   "autores": [
+    "Raíssa Arantes Tobbin",
+    "Valéria Silva Galdino Cardin"
+   ],
+   "revista": "Revista da Faculdade de Direito",
+   "link": "https://doi.org/10.22456/0104-6594.113663",
+   "pdf": null,
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4399039268",
+   "doi": "https://doi.org/10.5433/1980-511x.2024.v19.n1.46952",
+   "titulo": "PROTEÇÃO DE DADOS E O PRINCÍPIO DA DIGNIDADE HUMANA: UMA COMPREENSÃO ACERCA DA AUTODETERMINAÇÃO INFORMATIVA",
+   "ano": 2024,
+   "tipo": "article",
+   "autores": [
+    "Jamile Gonçalves Calissi",
+    "Eliana Franco Neme",
+    "Bruno Alberto Maia"
+   ],
+   "revista": "Revista do Direito Público",
+   "link": "https://doi.org/10.5433/1980-511x.2024.v19.n1.46952",
+   "pdf": "https://ojs.uel.br/revistas/uel/index.php/direitopub/article/download/46952/50344",
+   "licenca": "cc-by-nc-nd",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7225824089",
+   "doi": "https://doi.org/10.54751/revistafoco.v19n12-028",
+   "titulo": "DECISÕES AUTOMATIZADAS E PERFILIZAÇÃO DE CONSUMIDORES NAS PLATAFORMAS DIGITAIS: TRANSPARÊNCIA, AUTODETERMINAÇÃO INFORMATIVA E LIMITES DA LGPD",
+   "ano": 2026,
+   "tipo": "article",
+   "autores": [
+    "André Carpegiani Peyres Neves",
+    "Marco Aurélio Guedes Barrense de Brito",
+    "Maria Clara Lamber Salmazi",
+    "Pedro Marquesini"
+   ],
+   "revista": "Revista Foco",
+   "link": "https://doi.org/10.54751/revistafoco.v19n12-028",
+   "pdf": "https://ojs.focopublicacoes.com.br/foco/article/download/12779/8963",
+   "licenca": "cc-by-nc",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3117348886",
+   "doi": "https://doi.org/10.24840/2182-9845_2021-0001_0004",
+   "titulo": "A proteção da pessoa na era dos big data: a opacidade do algoritmo e as decisões automatizadas",
+   "ano": 2021,
+   "tipo": "article",
+   "autores": [
+    "Inês Silva Costa"
+   ],
+   "revista": "Revista Electrónica de Direito",
+   "link": "https://doi.org/10.24840/2182-9845_2021-0001_0004",
+   "pdf": "https://doi.org/10.24840/2182-9845_2021-0001_0004",
+   "licenca": null,
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7220372342",
+   "doi": null,
+   "titulo": "CONTRATOS POR ADESÃO NA SOCIEDADE ALGORÍTMICA: AUTONOMIA PRIVADA OU SUBMISSÃO PROGRAMADA?",
+   "ano": 2025,
+   "tipo": "article",
+   "autores": [
+    "Juracy Martins Santana",
+    "Rafael Freire Ferreira",
+    "Yuri dos Santos Santana"
+   ],
+   "revista": "Gralha Azul",
+   "link": "https://revista.tjpr.jus.br/gralhaazul/article/view/197",
+   "pdf": "https://revista.tjpr.jus.br/gralhaazul/article/download/197/155",
+   "licenca": "cc-by-nc-nd",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7117136578",
+   "doi": "https://doi.org/10.5281/zenodo.18039829",
+   "titulo": "Consentimento como base legal em ambientes digitais: dark patterns e a ilusão de escolha",
+   "ano": 2025,
+   "tipo": "book",
+   "autores": [
+    "Giovanna Diniz"
+   ],
+   "revista": "Zenodo",
+   "link": "https://doi.org/10.5281/zenodo.18039829",
+   "pdf": "https://zenodo.org/records/18039830/files/III%20Pr%C3%AAmio%20Danilo%20Doneda%20-%20Artigos%20cient%C3%ADficos%20vencedores.pdf",
+   "licenca": "cc-by",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7207732346",
+   "doi": "https://doi.org/10.5020/2317-2150.2026.16900",
+   "titulo": "Contratos digitais e seus reflexos no direito do consumidor: uma análise doutrinária e jurisprudencial",
+   "ano": 2026,
+   "tipo": "article",
+   "autores": [
+    "Magno Gomes de Oliveira"
+   ],
+   "revista": "Pensar - Revista de Ciências Jurídicas",
+   "link": "https://doi.org/10.5020/2317-2150.2026.16900",
+   "pdf": "https://ojs.unifor.br/rpen/article/download/16900/9505",
+   "licenca": "cc-by",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7163747054",
+   "doi": "https://doi.org/10.62140/es631886480",
+   "titulo": "A PRECARIEDADE LABORAL NA ERA DAS PLATAFORMAS DIGITAIS: DESAFIOS DA TUTELA JURÍDICA E PROTEÇÃO SOCIAL",
+   "ano": 2026,
+   "tipo": "book-chapter",
+   "autores": [
+    "Elisabete Santos"
+   ],
+   "revista": "Direitos Sociais: diálogos transdisciplinares, vol. IV",
+   "link": "https://doi.org/10.62140/es631886480",
+   "pdf": "https://www.repositorioiberojur.com/index.php/catalog/catalog/download/63/1184/1267",
+   "licenca": "cc-by-nc-nd",
+   "resumo": "",
+   "origem": [
+    "tema"
+   ]
+  }
+ ]
+}
