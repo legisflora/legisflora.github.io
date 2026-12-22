@@ -32,6 +32,7 @@ article{padding:14px 0;border-bottom:1px solid var(--linha)}.abnt{font-size:.94r
 .so .sem-foco,.sopdf .sem-pdf{display:none}
 table{border-collapse:collapse;width:100%;font-size:.95rem}td{padding:9px 14px 9px 0;border-bottom:1px solid var(--linha)}td:not(:first-child){width:52px}
 .fichas{display:flex;flex-wrap:wrap;gap:8px}
+#saida:focus{outline:none}
 @media print{form,.nao-imprime,article button{display:none!important}body{font-size:12pt}article{break-inside:avoid}}
 </style>
 </head>
@@ -341,7 +342,7 @@ const Motor = (() => {
   async function pesquisarTema(tema, fonte, avisar = () => {}, max = 30) {
     const c = consultaDeTema(tema), alvo = [...new Set(termos(tema))]; let erro = null;
     avisar(0.1, "Procurando doutrina sobre o tema");
-    const lista = await fonte.pesquisa(c, 100);
+    const lista = await fonte.pesquisa(`${c} AND (direito OR jurídico OR jurídica)`, 100);
     avisar(0.6, "Procurando julgados mencionados nesses trabalhos");
     let extra = [];
     try { extra = await fonte.pesquisa(`${c} AND (REsp OR "recurso especial")`, 50); }
@@ -356,9 +357,11 @@ const Motor = (() => {
     for (const o of unicas) for (const nome of julgadosEm(`${o.titulo} . ${o.resumo || ""}`))
       mapa.set(nome, [...(mapa.get(nome) || []), o]);
     const cobre = t => { const p = [...new Set(termos(t))]; return alvo.length > 0 && alvo.every(a => p.some(x => aparentados(a, x))); };
-    const obras = unicas.filter(o => daLista.has(o.id)).slice(0, max).map(o => ({
-      tipo: "tema", obra: o, foco: false, pontos: 0,
-      motivo: cobre(o.titulo) ? "O tema está no título." : cobre(`${o.titulo} ${o.resumo || ""}`) ? "O tema está no resumo." : "O tema aparece no texto completo. Abra para conferir." }));
+    const MOTIVOS = ["O tema aparece no texto completo. Abra para conferir.", "O tema está no resumo.", "O tema está no título."];
+    const obras = unicas.filter(o => daLista.has(o.id)).map(o => {
+      const pontos = cobre(o.titulo) ? 2 : cobre(`${o.titulo} ${o.resumo || ""}`) ? 1 : 0;
+      return { tipo: "tema", obra: o, foco: false, pontos, motivo: MOTIVOS[pontos] };
+    }).sort((a, b) => b.pontos - a.pontos).slice(0, max);         // empate mantém a ordem de relevância da base
     avisar(1, "Pronto");
     return { obras, erro, total: lista.total ?? lista.length,
       julgados: [...mapa].map(([nome, obras]) => ({ nome, obras })).sort((a, b) => b.obras.length - a.obras.length).slice(0, 15) };
