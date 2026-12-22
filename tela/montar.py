@@ -24,8 +24,10 @@ def montar():
     exemplo = {"foco": "consentimento algoritmo consumidor", "ficha": ler("exemplos/adi-6387.txt"),
                "obras": json.loads(ler("exemplos/catalogo.json"))["obras"]}
     dados = json.dumps(exemplo, ensure_ascii=False).replace("</", "<\\/")
-    fonte = base64.b64encode((RAIZ / "tela/fontes/InterTight-latin.woff2").read_bytes()).decode()
-    return (ler("tela/modelo.html").replace("/*ESTILO*/", ler("tela/estilo.css").replace("/*FONTE*/", fonte))
+    fonte = lambda nome: base64.b64encode((RAIZ / f"tela/fontes/{nome}-latin.woff2").read_bytes()).decode()
+    estilo = (ler("tela/estilo.css").replace("/*FONTE*/", fonte("InterTight"))
+              .replace("/*FONTE-GOTICA*/", fonte("ManufacturingConsent")))
+    return (ler("tela/modelo.html").replace("/*ESTILO*/", estilo)
             .replace("<!--FEIXE-->", feixe()).replace("/*MOTOR*/", ler("tela/motor.js"))
             .replace("/*EXEMPLO*/null", dados)
             .replace("/*SINONIMOS*/[]", json.dumps(json.loads(ler("tela/sinonimos.json")), ensure_ascii=False)))

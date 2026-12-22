@@ -78,4 +78,4 @@ Com o Node.js instalado, os testes também conferem se a tela e o programa dão 
 
 ## Dados e licença
 
-Código sob licença MIT. Metadados do [OpenAlex](https://openalex.org) (CC0). O projeto não redistribui PDFs. A tela usa a fonte Inter Tight, sob a [SIL Open Font License](tela/fontes/OFL.txt).
+Código sob licença MIT. Metadados do [OpenAlex](https://openalex.org) (CC0). O projeto não redistribui PDFs. A tela usa as fontes Inter Tight e Manufacturing Consent, sob a SIL Open Font License (textos em [`tela/fontes/`](tela/fontes/)).
