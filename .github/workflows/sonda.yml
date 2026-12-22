@@ -1,0 +1,24 @@
+name: sonda-stj
+on: {push: {branches: [sonda-stj]}}
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://dadosabertos.web.stj.jus.br
+          for t in terceira quarta; do
+            curl -sS -m 60 -w "\n%{http_code}\n" "$B/api/3/action/package_show?id=espelhos-de-acordaos-$t-turma" -o $t.json || true
+            head -c 300 $t.json; echo
+          done
+          curl -sSL -m 300 -w "%{http_code} %{size_download}\n" -o nov.json "$B/dataset/74a99dea-a197-4d73-a169-d8c8f8f0b175/resource/d3eac300-21e3-4964-b27e-62884d0b9519/download/20261130.json"
+          curl -sSL -m 900 -w "%{http_code} %{size_download}\n" -o hist.zip "$B/dataset/74a99dea-a197-4d73-a169-d8c8f8f0b175/resource/6b5b3a2a-db34-411e-a422-125d32b110af/download/20220508.zip"
+          unzip -l hist.zip | tail -5
+          python3 - <<'P'
+          import json,zipfile
+          a=json.load(open('nov.json')); print('nov',len(a)); print(json.dumps(a[0],ensure_ascii=False)[:6000])
+          z=zipfile.ZipFile('hist.zip'); n=0; e=0
+          for i in z.infolist():
+              if i.filename.endswith('.json'):
+                  d=json.load(z.open(i)); n+=len(d); e+=sum(len(x.get('ementa') or '') for x in d)
+          print('hist',n,'ementas chars',e, 'media nov', sum(len(x['ementa'] or '') for x in a)/len(a))
+          P
