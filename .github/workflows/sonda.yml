@@ -8,7 +8,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with: {path: stj, key: stj-2026-12b}
-      - run: python3 dados/baixar_stj.py stj
       - run: |
           rm -f stj/segunda-secao/*.parcial; python3 dados/montar_stj.py stj
           du -sh docs/dados/*; ls -S -l docs/dados/i | sed -n 2,6p; ls -S -l docs/dados/j | sed -n 2,4p
