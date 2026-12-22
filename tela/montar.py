@@ -25,7 +25,7 @@ def montar():
     return (ler("tela/modelo.html").replace("/*ESTILO*/", estilo)
             .replace("<!--ATE-->", json.loads(ler("docs/dados/sobre.json"))["ate"])
             .replace("<!--IPE-->", ler("tela/ipe.svg")).replace("/*MOTOR*/", ler("tela/motor.js"))
-            .replace("/*ACERVO*/", acervo())
+            .replace("/*ACERVO*/", acervo()).replace("/*PETALAS*/", ler("tela/petalas.js"))
             .replace("/*EXEMPLO*/null", dados)
             .replace("/*SINONIMOS*/[]", json.dumps(json.loads(ler("tela/sinonimos.json")), ensure_ascii=False)))
 

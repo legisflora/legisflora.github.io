@@ -48,6 +48,7 @@ const linkStf = q => "https://jurisprudencia.stf.jus.br/pages/search?base=acorda
 // O STJ não entende acentos no endereço; a pesquisa dele os ignora de qualquer forma.
 const linkStj = q => "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&O=JT&livre=" + encodeURIComponent(Motor.semAcento(q).replace(/,/g, " ")).replace(/%20/g, "+");
 const linkJulgado = nome => { const [c, n] = nome.split(" "); return /REsp$/.test(c) ? linkStj(c === "REsp" ? `('RESP' INPATH(CLAS) AND '${n}' INPATH(NUM))` : nome) : linkStf(nome); };
+const descer = el => el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 const ext = (h, t) => `<a href="${url(h)}" target="_blank" rel="noopener">${t}</a>`;
 
 function item(l) {
@@ -98,7 +99,7 @@ ${acs.map(a => `${acs.length > 1 ? `<p class="meta">Acórdão de ${e(a.julgament
 ${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}" data-ir="s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
 <p class="filtros ui nao-imprime">${foco ? '<label><input type="checkbox" data-c="so"> Só o que está no tema</label>' : ""}<label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>` : res.erro ? "" : "<p>Nada encontrado. Experimente informar outras palavras no tema.</p>"}
 ${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p>${g(t).map(item).join("")}</section>`).join("")}`;
-  $("saida").focus({ preventScroll: true }); $("saida").scrollIntoView({ block: "start" });
+  $("saida").focus({ preventScroll: true }); descer($("saida"));
 }
 function mostrarTema(tema, r, s) {
   const rel = Motor.relacionadas(tema, SINONIMOS), n = r.obras.length;
@@ -119,12 +120,12 @@ ${r.julgados.map(j => { const onde = `<p class="motivo">Mencionado em: ${j.obras
 <section id="s-dout"><h2>Doutrina</h2>
 ${n ? `<p class="fraca">${n < r.total ? `Os ${n} mais relevantes de ${r.total.toLocaleString("pt-BR")} trabalhos encontrados.` : `${n} ${n === 1 ? "trabalho encontrado" : "trabalhos encontrados"}.`}</p>
 <p class="filtros ui nao-imprime"><label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>${r.obras.map(item).join("")}` : r.erro ? "" : "<p>Nada encontrado. Use menos palavras ou experimente outra expressão.</p>"}</section>`;
-  $("saida").focus({ preventScroll: true }); $("saida").scrollIntoView({ block: "start" });
+  $("saida").focus({ preventScroll: true }); descer($("saida"));
 }
 $("saida").addEventListener("change", ev => { const c = ev.target.dataset.c; if (c) $("saida").classList.toggle(c, ev.target.checked); });
 $("saida").addEventListener("click", async ev => {
   const b = ev.target;
-  if (b.dataset.ir) { ev.preventDefault(); return $(b.dataset.ir).scrollIntoView(); }
+  if (b.dataset.ir) { ev.preventDefault(); return descer($(b.dataset.ir)); }
   if (b.dataset.tema) { $("foco").value = b.dataset.tema; $("num").value = $("ficha").value = ""; return pesquisar(); }
   if (b.dataset.julgado) { $("num").value = b.dataset.julgado; $("ficha").value = ""; $("dj").open = true; return pesquisar(); }
   if (b.dataset.ementa !== undefined) return copiarEmenta(b);
@@ -183,4 +184,5 @@ function pesquisar() {
 }
 $("f").onsubmit = ev => { ev.preventDefault(); pesquisar(); };
 </script>
+<script>/*PETALAS*/</script>
 </body></html>
