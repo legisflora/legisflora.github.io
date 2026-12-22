@@ -1,0 +1,19 @@
+# Só roda quando alguém aciona. Grava as ementas no ramo dados-stj; a página só muda quando elas passam para o main.
+name: dados-stj
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 dados/baixar_stj.py stj && python3 dados/montar_stj.py stj && rm -rf stj
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git checkout --orphan dados-stj
+          git rm -rqf --cached .
+          git add -f docs/dados
+          git commit -qm "Ementas do STJ"
+          git push -qf origin dados-stj

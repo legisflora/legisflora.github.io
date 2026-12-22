@@ -19,7 +19,7 @@ Comece pelo tema ("obsolescência programada") ou por um julgado ("ADI 6387").
 
 Use o link acima ou baixe [`index.html`](https://raw.githubusercontent.com/legisflora/legisflora.github.io/main/docs/index.html) e abra com dois cliques. Não há nada para instalar.
 
-- **Só o tema:** traz a doutrina, os julgados que ela menciona, expressões equivalentes e links para a pesquisa do STJ e do STF já preenchida.
+- **Só o tema:** traz as ementas do STJ com a citação pronta para copiar, a doutrina, os julgados que ela menciona, expressões equivalentes e links para a pesquisa do STJ e do STF já preenchida.
 - **Com um julgado:** traz a doutrina ligada a ele. Colando a ficha do STF, aparecem também as obras citadas pelos ministros.
 
 As expressões equivalentes ficam em [`tela/sinonimos.json`](tela/sinonimos.json). Sugestões são bem-vindas, e não é preciso programar.
@@ -49,7 +49,8 @@ Não publique a sua chave.
 
 ## Limites
 
-- A pesquisa por tema não lista os acórdãos dentro da tela: abre a pesquisa oficial do tribunal.
+- Dentro da tela aparecem só recursos especiais da Segunda Seção e da Terceira e Quarta Turmas do STJ, e apenas os que o tribunal inclui na sua base de jurisprudência. Para o resto, a tela abre a pesquisa oficial.
+- Os dados abertos do STJ não trazem o estado de origem. Ele é deduzido das citações entre os próprios acórdãos (cerca de metade dos casos); nos demais, a citação sai sem o estado e a tela avisa.
 - Lê apenas fichas do STF, copiadas à mão. O programa não raspa o site do tribunal.
 - Muitas obras citadas são livros sem versão aberta: aparece a referência, não o texto.
 - A ausência de resultado não prova que não exista doutrina sobre o tema.
@@ -62,7 +63,8 @@ Não publique a sua chave.
 - [ ] Ler o PDF e mostrar o trecho e a página em que o julgado é citado
 - [ ] Oasisbr como segunda fonte (teses, dissertações e revistas nacionais)
 - [x] Pesquisa só pelo tema
-- [ ] Acórdãos do STJ dentro da tela, pelo portal de dados abertos
+- [x] Ementas do STJ dentro da tela, com a citação pronta para copiar
+- [ ] Ementas das demais turmas do STJ
 - [ ] Base de ligações conferidas por especialistas, para medir os acertos
 - [x] Interface para quem não usa o terminal
 
@@ -76,6 +78,16 @@ python3 -m pytest
 A tela é montada a partir de `tela/`. Depois de alterá-la, rode `python3 tela/montar.py`.
 Com o Node.js instalado, os testes também conferem se a tela e o programa dão o mesmo resultado.
 
+## Ementas do STJ
+
+Ficam em `docs/dados/`, preparadas a partir do [portal de dados abertos do STJ](https://dadosabertos.web.stj.jus.br). Para atualizar, rode em *Actions* o fluxo `dados-stj`, que grava o resultado no ramo de mesmo nome, ou faça no seu computador:
+
+```
+python3 dados/baixar_stj.py stj
+python3 dados/montar_stj.py stj
+python3 tela/montar.py
+```
+
 ## Dados e licença
 
-Código sob licença MIT. Metadados do [OpenAlex](https://openalex.org) (CC0). O projeto não redistribui PDFs. A tela usa as fontes Inter Tight e Instrument Serif, sob a SIL Open Font License (textos em [`tela/fontes/`](tela/fontes/)).
+Código sob licença MIT. Metadados do [OpenAlex](https://openalex.org) (CC0). Ementas do Superior Tribunal de Justiça, Portal de Dados Abertos (CC BY). O projeto não redistribui PDFs. A tela usa as fontes Inter Tight e Instrument Serif, sob a SIL Open Font License (textos em [`tela/fontes/`](tela/fontes/)).

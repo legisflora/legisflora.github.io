@@ -1,9 +1,17 @@
 """Junta modelo, motor e exemplo num só arquivo: docs/index.html. Uso: python3 tela/montar.py"""
 import base64
 import json
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+
+def acervo():
+    sys.path.insert(0, str(RAIZ / "dados"))
+    from montar_stj import PARADAS
+    return ((RAIZ / "tela/acervo.js").read_text(encoding="utf-8")
+            .replace("/*PARADAS*/[]", json.dumps(" ".join(sorted(PARADAS))) + ".split(\" \")"))
 
 
 def montar():
@@ -15,7 +23,9 @@ def montar():
     estilo = (ler("tela/estilo.css").replace("/*FONTE*/", fonte("InterTight"))
               .replace("/*FONTE-TITULO*/", fonte("InstrumentSerif")))
     return (ler("tela/modelo.html").replace("/*ESTILO*/", estilo)
+            .replace("<!--ATE-->", json.loads(ler("docs/dados/sobre.json"))["ate"])
             .replace("<!--IPE-->", ler("tela/ipe.svg")).replace("/*MOTOR*/", ler("tela/motor.js"))
+            .replace("/*ACERVO*/", acervo())
             .replace("/*EXEMPLO*/null", dados)
             .replace("/*SINONIMOS*/[]", json.dumps(json.loads(ler("tela/sinonimos.json")), ensure_ascii=False)))
 

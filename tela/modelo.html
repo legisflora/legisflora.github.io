@@ -30,9 +30,10 @@
 <div id="andamento" class="ui" hidden><progress id="barra" max="1" value="0" aria-label="Andamento da busca"></progress><p id="passo" class="meta"></p><button type="button" id="parar">Cancelar</button></div>
 <div id="saida" tabindex="-1"></div>
 <footer class="fraca ui nao-imprime" style="margin-top:50px;font-size:.88rem"><p>As ligações são automáticas: confira antes de citar. Não encontrar uma obra não prova que ela não exista.</p>
-<p>Os artigos vêm do <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>, que recebe os termos buscados. A ficha colada não sai do seu navegador, exceto os títulos e palavras usados na busca. <a href="https://github.com/legisflora/legisflora.github.io" target="_blank" rel="noopener">Código aberto no GitHub</a>.</p></footer>
+<p>Os artigos vêm do <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>, que recebe os termos buscados. As ementas vêm dos <a href="https://dadosabertos.web.stj.jus.br" target="_blank" rel="noopener">dados abertos do STJ</a> e cobrem os recursos especiais da Segunda Seção e da Terceira e Quarta Turmas até <!--ATE-->. A ficha colada não sai do seu navegador, exceto os títulos e palavras usados na busca. <a href="https://github.com/legisflora/legisflora.github.io" target="_blank" rel="noopener">Código aberto no GitHub</a>.</p></footer>
 </main>
 <script>/*MOTOR*/</script>
+<script>/*ACERVO*/</script>
 <script>
 const EXEMPLO = /*EXEMPLO*/null, SINONIMOS = /*SINONIMOS*/[];
 const $ = id => document.getElementById(id);
@@ -57,7 +58,34 @@ function item(l) {
 <p class="meta">${e(a.join("; "))}${a.length && ano ? " · " : ""}${ano}${l.foco ? ' · <span class="foco">no tema</span>' : ""}</p>
 <p class="abnt">${e(txt)}</p><p class="pdf">${acesso}</p><p class="motivo">${e(l.motivo)}</p><button type="button" data-t="${e(txt)}">Copiar referência</button></article>`;
 }
-function mostrar(j, res, foco, nota) {
+/* ---------- acórdão com ementa fechada e citação pronta ---------- */
+const acervo = () => Acervo.criar(/^https?:/.test(location.protocol) && !/htmlpreview/.test(location.host) ? "dados/" : "https://legisflora.github.io/dados/", ctl && ctl.signal);
+const blocoEmenta = a => `<details class="ver-ementa"><summary>Ver ementa</summary><div><div class="ementa">${Acervo.paragrafos(a).map(p => `<p>${e(p)}</p>`).join("")}</div>
+${a.tribunal === "STJ" && !a.uf ? `<p class="motivo">Os dados abertos do STJ não informam o estado de origem deste julgado. Para incluí-lo na citação, veja no tribunal.</p>` : ""}<button type="button" data-ementa>Copiar ementa e citação</button></div></details>`;
+// Embargos acolhidos podem ter mudado o resultado: o aviso fica à vista, fora do texto copiado.
+const notaStj = a => !a.nota ? "" : /acolhid|modificativ|anulad|sem efeito|retifica|embargos de declara/i.test(a.nota)
+  ? `<p class="nota alerta"><b>Confira antes de citar.</b> Nota do STJ: ${e(a.nota)}</p>` : `<p class="nota">Nota do STJ: ${e(a.nota)}</p>`;
+function acordao(a, extra = "") {
+  return `<article><h3>${e(a.titulo)}</h3><p class="meta">Rel. Min. ${e(a.relator)} · ${e(a.orgao)} · julgado em ${e(a.julgamento)}</p>
+<p class="cabeca">${e(a.ementa.split("\n")[0])}</p>${notaStj(a)}${extra}<p class="pdf">${ext(linkJulgado(a.nome), "Abrir no tribunal")}</p>${blocoEmenta(a)}<button type="button" data-julgado="${e(a.nome)}">Ver a doutrina deste julgado</button></article>`;
+}
+let fila = [], stj = null;
+async function maisAcordaos(n = 10) {
+  const l = await Promise.all(fila.splice(0, n).map(x => stj.porNumero(x)));
+  return l.flat().map(a => acordao(a)).join("");
+}
+async function copiarEmenta(b) {
+  const ps = [...b.closest("details").querySelectorAll(".ementa p")].map(p => p.textContent);
+  const estilo = "margin:0 0 6pt 141.75pt;text-indent:0;text-align:justify;line-height:normal;font-family:Garamond;font-size:11pt;color:#000";
+  const html = ps.map(p => `<p style="${estilo}">${e(p)}</p>`).join("");
+  let ok = false;
+  const levar = ev => { ev.clipboardData.setData("text/html", html); ev.clipboardData.setData("text/plain", ps.join("\n\n")); ev.preventDefault(); ok = true; };
+  document.addEventListener("copy", levar);
+  try { document.execCommand("copy"); } finally { document.removeEventListener("copy", levar); }
+  if (!ok) try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([ps.join("\n\n")], { type: "text/plain" }) })]); ok = true; } catch { /* avisa abaixo */ }
+  b.textContent = ok ? "Copiada" : "Não foi possível copiar"; setTimeout(() => b.textContent = "Copiar ementa e citação", 1800);
+}
+function mostrar(j, res, foco, nota, acs = []) {
   const g = t => res.ligacoes.filter(l => l.tipo === t), tipos = Motor.ORDEM.filter(t => g(t).length);
   const meta = [j.relator, j.orgao, j.julgamento && `julgado em ${j.julgamento}`].filter(Boolean).map(e).concat(`${ext(j.url || linkJulgado(j.nome), "ver no tribunal")}`).join(" · ");
   $("saida").className = "";
@@ -65,13 +93,14 @@ function mostrar(j, res, foco, nota) {
 ${foco ? `<p>Tema da pesquisa: <b>${e(foco)}</b></p>` : ""}${nota ? `<p class="fraca">${e(nota)}</p>` : ""}
 ${res.erro ? `<div class="aviso">${e(res.erro)} O resultado abaixo está incompleto.</div>` : ""}
 ${!j.doutrina.length ? `<div class="aviso">${j.ementa ? "Esta ficha não traz o campo Doutrina: ou os ministros não citaram obras, ou foi copiada a lista de resultados em vez da ficha completa." : /REsp$/.test(j.classe) ? "A doutrina citada pelos ministros do STJ ainda não é lida pela ferramenta. Abaixo estão os trabalhos que mencionam o julgado ou tratam do tema." : "Você informou só o número. Para ver também a doutrina citada pelos ministros, cole a ficha do STF em “Já tenho um julgado”."}</div>` : ""}
-${j.ementa ? `<details><summary>Ementa</summary><p>${e(j.ementa)}</p></details>` : ""}
+${j.ementa ? blocoEmenta({ ...j, tribunal: "STF", titulo: j.titulo.replace(/\s+-\s.*$/, "").replace(/\s*\/\s*/, "/").replace(/\d{4,}/, x => x.replace(/\B(?=(\d{3})+$)/g, ".")), relator: j.relator.replace(/^Min\.?\s*/i, "").toLowerCase().replace(/(^|[\s-])(?!d[aeo]s?\s|e\s)\p{L}/gu, x => x.toUpperCase()), publicacao: j.publicacao && `publicado em ${j.publicacao}` }) : ""}
+${acs.map(a => `${acs.length > 1 ? `<p class="meta">Acórdão de ${e(a.julgamento)}</p>` : ""}${notaStj(a)}${blocoEmenta(a)}`).join("")}
 ${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}" data-ir="s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
 <p class="filtros ui nao-imprime">${foco ? '<label><input type="checkbox" data-c="so"> Só o que está no tema</label>' : ""}<label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>` : res.erro ? "" : "<p>Nada encontrado. Experimente informar outras palavras no tema.</p>"}
 ${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p>${g(t).map(item).join("")}</section>`).join("")}`;
   $("saida").focus({ preventScroll: true }); $("saida").scrollIntoView({ block: "start" });
 }
-function mostrarTema(tema, r) {
+function mostrarTema(tema, r, s) {
   const rel = Motor.relacionadas(tema, SINONIMOS), n = r.obras.length;
   $("saida").className = "";
   $("saida").innerHTML = `<h2 style="font-size:1.6rem">${e(tema)}</h2>
@@ -79,11 +108,14 @@ ${r.erro ? `<div class="aviso">${e(r.erro)} O resultado abaixo está incompleto.
 <nav><a href="#s-juris" data-ir="s-juris">Jurisprudência</a><a href="#s-dout" data-ir="s-dout">Doutrina (${n})</a></nav>
 ${rel.length ? `<div class="nao-imprime"><p class="ui"><b>Outras formas de dizer isso.</b> Os tribunais podem usar palavras diferentes das suas. Pesquise também:</p><p class="fichas">${rel.map(x => `<button type="button" data-tema="${e(x)}">${e(x)}</button>`).join("")}</p></div>` : ""}
 <section id="s-juris"><h2>Jurisprudência</h2>
-<p class="fraca">Abre a pesquisa oficial de cada tribunal, já preenchida.</p>
+${s.erro ? `<div class="aviso">${e(s.erro)} Use os links dos tribunais abaixo.</div>` : `<p class="fraca">${s.troca ? `Nenhum recurso especial das turmas de direito privado usa “${e(tema)}” na ementa. Estes acórdãos tratam de “${e(s.troca)}”.` : s.total ? `${s.total.toLocaleString("pt-BR")} ${s.total === 1 ? "recurso especial encontrado" : "recursos especiais encontrados"} nas turmas de direito privado do STJ. Primeiro, os que trazem o tema no cabeçalho da ementa.` : "Nenhum recurso especial das turmas de direito privado do STJ traz essas palavras na ementa. Experimente outra expressão."}</p>
+<div id="lista-stj">${s.html}</div>${fila.length ? `<p class="nao-imprime" style="margin-top:28px"><button type="button" id="mais">Mostrar mais</button></p>` : ""}`}
+<h3 style="margin-top:26px">Pesquisar nos tribunais</h3><p class="fraca">Abre a pesquisa oficial de cada tribunal, já preenchida.</p>
 <table class="ui"><tbody>${[tema, ...rel].map(x => `<tr><td>${e(x)}</td><td>${ext(linkStj(x), "STJ")}</td><td>${ext(linkStf(x), "STF")}</td></tr>`).join("")}</tbody></table>
 ${r.julgados.length ? `<h3 style="margin-top:26px">Julgados mencionados pela doutrina</h3><p class="fraca">Aparecem no título ou no resumo de trabalhos sobre o tema. Leia o inteiro teor antes de citar.</p>
-${r.julgados.map(j => `<article><h3>${e(j.nome)}</h3><p class="motivo">Mencionado em: ${j.obras.slice(0, 3).map(o => ext(o.link, e(Motor.titulo(o.titulo)))).join("; ")}${j.obras.length > 3 ? ` e mais ${j.obras.length - 3}` : ""}.</p>
-<p class="pdf">${ext(linkJulgado(j.nome), "Abrir no tribunal")}</p><button type="button" data-julgado="${e(j.nome)}">Ver a doutrina deste julgado</button></article>`).join("")}` : `<p class="fraca" style="margin-top:14px">Nenhum título ou resumo encontrado cita número de julgado. Use os links acima.</p>`}</section>
+${r.julgados.map(j => { const onde = `<p class="motivo">Mencionado em: ${j.obras.slice(0, 3).map(o => ext(o.link, e(Motor.titulo(o.titulo)))).join("; ")}${j.obras.length > 3 ? ` e mais ${j.obras.length - 3}` : ""}.</p>`;
+  return (s.citados.get(j.nome) || []).map(a => acordao(a, onde)).join("") || `<article><h3>${e(j.nome)}</h3>${onde}
+<p class="pdf">${ext(linkJulgado(j.nome), "Abrir no tribunal")}</p><button type="button" data-julgado="${e(j.nome)}">Ver a doutrina deste julgado</button></article>`; }).join("")}` : `<p class="fraca" style="margin-top:14px">Nenhum título ou resumo encontrado cita número de julgado. Use os links acima.</p>`}</section>
 <section id="s-dout"><h2>Doutrina</h2>
 ${n ? `<p class="fraca">${n < r.total ? `Os ${n} mais relevantes de ${r.total.toLocaleString("pt-BR")} trabalhos encontrados.` : `${n} ${n === 1 ? "trabalho encontrado" : "trabalhos encontrados"}.`}</p>
 <p class="filtros ui nao-imprime"><label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>${r.obras.map(item).join("")}` : r.erro ? "" : "<p>Nada encontrado. Use menos palavras ou experimente outra expressão.</p>"}</section>`;
@@ -95,6 +127,8 @@ $("saida").addEventListener("click", async ev => {
   if (b.dataset.ir) { ev.preventDefault(); return $(b.dataset.ir).scrollIntoView(); }
   if (b.dataset.tema) { $("foco").value = b.dataset.tema; $("num").value = $("ficha").value = ""; return pesquisar(); }
   if (b.dataset.julgado) { $("num").value = b.dataset.julgado; $("ficha").value = ""; $("dj").open = true; return pesquisar(); }
+  if (b.dataset.ementa !== undefined) return copiarEmenta(b);
+  if (b.id === "mais") { b.disabled = true; try { $("lista-stj").insertAdjacentHTML("beforeend", await maisAcordaos()); if (!fila.length) b.remove(); } catch { b.textContent = "Não carregou. Tentar de novo"; } b.disabled = false; return; }
   if (b.id === "imprimir") return print(); if (!b.dataset.t) return;
   let ok = true;
   try { await navigator.clipboard.writeText(b.dataset.t); }
@@ -109,7 +143,24 @@ async function rodar(tarefa) {
   catch (x) { if (x.name !== "AbortError") { falha(x.message); console.error(x); } }
   finally { $("andamento").hidden = true; $("ir").disabled = $("exemplo").disabled = false; }
 }
-const buscar = (j, fonte, foco, nota) => rodar(async av => mostrar(j, await Motor.ligar(j, fonte, foco, av), foco, nota));
+const buscar = (j, fonte, foco, nota) => rodar(async av => {
+  const acs = j.classe === "REsp" ? acervo().porNumero(+j.numero).catch(x => { if (x.name === "AbortError") throw x; return []; }) : [];
+  const [res, ementas] = await Promise.all([Motor.ligar(j, fonte, foco, av), acs]);
+  mostrar(j, res, foco, nota, ementas);
+});
+async function procurarTema(tema, fonte, av) {
+  const s = { total: 0, html: "", erro: null, citados: new Map() }, meu = stj = acervo(); fila = [];
+  const lista = (async () => {
+    let ns = await meu.pesquisar(tema);
+    for (const x of ns.length ? [] : Motor.relacionadas(tema, SINONIMOS)) if ((ns = await meu.pesquisar(x)).length) { s.troca = x; break; }
+    s.total = ns.length; fila = ns; s.html = await maisAcordaos(); })()
+    .catch(x => { if (x.name === "AbortError") throw x; s.erro = x.message; fila = []; });
+  const doutrina = Motor.pesquisarTema(tema, fonte, av).catch(x => { if (x.name === "AbortError") throw x; return { obras: [], julgados: [], total: 0, erro: x.message }; });
+  const [r] = await Promise.all([doutrina, lista]);
+  await Promise.all(r.julgados.filter(j => /^REsp /.test(j.nome)).map(async j => { try { s.citados.set(j.nome, await meu.porNumero(+j.nome.slice(5))); } catch (x) { if (x.name === "AbortError") throw x; } }));
+  if (r.erro && !s.total && !r.obras.length) throw new Error(r.erro);
+  mostrarTema(tema, r, s);
+}
 function falha(m) { $("erro").textContent = m; $("erro").hidden = false; $("erro").scrollIntoView({ block: "center" }); }
 $("stf").onclick = () => { const n = $("num").value.trim(); if (!n) { falha("Escreva primeiro o número do julgado."); return $("num").focus(); } $("erro").hidden = true; open(linkStf(n), "_blank", "noopener"); };
 $("parar").onclick = () => ctl && ctl.abort();
@@ -128,7 +179,7 @@ function pesquisar() {
   ctl = new AbortController();
   const fonte = new Motor.OpenAlex($("chave").value.trim(), ctl.signal);
   if (j) return buscar(j, fonte, tema);
-  return rodar(async av => mostrarTema(tema, await Motor.pesquisarTema(tema, fonte, av)));
+  return rodar(async av => procurarTema(tema, fonte, av));
 }
 $("f").onsubmit = ev => { ev.preventDefault(); pesquisar(); };
 </script>

@@ -95,6 +95,7 @@ const Motor = (() => {
       titulo: curto ? `${classe} ${numero}` : texto.slice(m.index).split("\n", 1)[0].trim(),
       relator: linha("Relator\\(?a?\\)?"), orgao: linha("Órgão julgador"),
       julgamento: (/Julgamento:\s*(\d\d\/\d\d\/\d{4})/.exec(texto) || [])[1] || "",
+      publicacao: (/Publicação:\s*(\d\d\/\d\d\/\d{4})/.exec(texto) || [])[1] || "",
       url: (/https:\/\/jurisprudencia\.stf\.jus\.br\/\S+/.exec(texto) || [""])[0],
       ementa: campo("Ementa"), indexacao: campo("Indexação"), doutrina: separar(campo("Doutrina")),
     };
