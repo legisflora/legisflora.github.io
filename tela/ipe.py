@@ -46,7 +46,7 @@ def ipe(semente=2):
     for x, y in ((930, 690), (1010, 762), (1318, 716), (1262, 806), (1066, 838)):
         flores.append((x, y, .62, r.randrange(360), "b"))
     usos = "".join(f'<use href="#flor" class="{c}" transform="translate({x:.0f} {y:.0f})rotate({g})scale({s:.2f})"/>' for x, y, s, g, c in flores)
-    return ('<svg class="ipe" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'
+    return ('<svg class="ipe" viewBox="84 0 1440 900" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'
             f'<defs><path id="flor" d="{FLOR}"/></defs><g class="galhos">{galhos}</g><g class="flores">{usos}</g></svg>\n')
 
 

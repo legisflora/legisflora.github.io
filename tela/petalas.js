@@ -38,7 +38,7 @@
   }
   function desprender(dt) {
     espera.t += dt * (1 + Math.min(Math.abs(vento) / 500, 3));   // rolar mais rápido solta mais rápido
-    const r = svg.getBoundingClientRect(), esq = r.right - 1440 * (espera[0]?.k || 1), topo = r.bottom - 900 * (espera[0]?.k || 1);
+    const r = svg.getBoundingClientRect(), esq = r.right - (1440 + svg.viewBox.baseVal.x) * (espera[0]?.k || 1), topo = r.bottom - 900 * (espera[0]?.k || 1);
     while (espera.length && espera[0].quando <= espera.t) {
       const { f, k } = espera.shift(); f.u.style.visibility = "hidden";
       let y = topo + f.y * k; if (y < -30) y = -sorte(20, A * .35);   // a página já desceu: entram por cima
