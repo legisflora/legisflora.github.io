@@ -15,7 +15,6 @@ h1{font-size:clamp(3.75rem,10.4vw,8.5rem);line-height:.96;margin-left:-.015em}
 h2{font-size:2.5rem;line-height:1.1}
 h3{font-size:1.25rem;line-height:1.35}
 p{margin:0;text-wrap:pretty}b{font-weight:500;color:var(--tinta)}
-header .lema{font-family:var(--titulo);font-size:clamp(1.7rem,2.9vw,2.4rem);line-height:1.1;letter-spacing:-.006em;color:var(--tinta);max-width:none;margin-top:clamp(10px,1.4vw,18px)}
 header p{font-size:1.0625rem;line-height:1.45;color:var(--texto);max-width:25em;margin-top:clamp(20px,3vw,32px)}
 a{color:var(--tinta);text-decoration:underline;text-decoration-color:var(--traco);text-decoration-thickness:1px;text-underline-offset:.28em;transition:text-decoration-color .15s}
 a:hover{text-decoration-color:var(--tinta)}
