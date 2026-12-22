@@ -1,4 +1,4 @@
-"""Junta modelo, motor e exemplo num só arquivo: docs/index.html. Uso: python3 tela/montar.py"""
+"""Junta modelo, motor e exemplo num só arquivo: fundamentalis.html. Uso: python3 tela/montar.py"""
 import json
 from pathlib import Path
 
@@ -15,6 +15,5 @@ def montar():
 
 
 if __name__ == "__main__":
-    (RAIZ / "docs").mkdir(exist_ok=True)
-    (RAIZ / "docs/index.html").write_text(montar(), encoding="utf-8")
-    print("docs/index.html atualizado")
+    (RAIZ / "fundamentalis.html").write_text(montar(), encoding="utf-8")
+    print("fundamentalis.html atualizado")

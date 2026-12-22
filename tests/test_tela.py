@@ -42,4 +42,4 @@ def test_javascript_igual_ao_python():
 def test_pagina_publicada_esta_atualizada():
     sys.path.insert(0, str(RAIZ / "tela"))
     from montar import montar
-    assert (RAIZ / "docs/index.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"
+    assert (RAIZ / "fundamentalis.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"

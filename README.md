@@ -13,7 +13,7 @@
 
 ## Use no navegador
 
-Baixe [`docs/index.html`](docs/index.html) e abra com dois cliques. Não há nada para instalar.
+Baixe [`fundamentalis.html`](fundamentalis.html) e abra com dois cliques. Não há nada para instalar.
 Informe o julgado, o tema da pesquisa e, se quiser, cole a ficha do STF.
 
 ## Pela linha de comando, sem internet
