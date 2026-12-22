@@ -155,6 +155,10 @@ const Motor = (() => {
       revista: (pr.source || oa.source || {}).display_name || "", link: loc.landing_page_url || w.doi || w.id,
       pdf: oa.pdf_url || null, licenca: oa.license || null, resumo: resumo.filter(Boolean).join(" ") };
   }
+  function consultaDeTitulo(t) {                                 // sem palavras curtas: tribunais trocam "da" por "à"
+    const ps = t.replace(/[,|:?]/g, " ").trim().split(/\s+/), fortes = ps.filter(p => p.length > 3);
+    return (fortes.length >= 4 ? fortes : ps).join(" ");
+  }
   class ErroDeFonte extends Error {}
   class OpenAlex {
     constructor(chave = "", sinal) { this.chave = chave; this.sinal = sinal; this.api = "https://api.openalex.org/works"; }
@@ -172,7 +176,7 @@ const Motor = (() => {
         throw new ErroDeFonte(`A base de artigos respondeu com erro ${r.status}. Tente de novo em alguns minutos.`);
       }
     }
-    porTitulo(t) { return this.get({ filter: "title.search:" + t.replace(/[,|:?]/g, " ").replace(/\s+/g, " ").trim(), "per-page": 5 }); }
+    porTitulo(t) { return this.get({ filter: "title.search:" + consultaDeTitulo(t), "per-page": 5 }); }
     queMencionam(j) { return this.get({ search: [...new Set([j.numero, comPonto(j.numero)])].map(n => `"${j.classe} ${n}"`).join(" OR "), "per-page": 25 }); }
     porTema(c) { return this.get({ search: c, filter: "language:pt,topics.field.id:33", "per-page": 25 }); }
   }
@@ -273,6 +277,6 @@ const Motor = (() => {
     const quem = r.autores.join("; ");
     return quem + (quem.endsWith(".") ? " " : ". ") + r.original.replace(/^_+/, "").replace(/^[. ]+/, "");
   };
-  return { ler, separar, ligar, menciona, mesmaObra, abnt, titulo, citacao, OpenAlex, Catalogo, ORDEM };
+  return { ler, separar, ligar, menciona, mesmaObra, abnt, titulo, citacao, consultaDeTitulo, OpenAlex, Catalogo, ORDEM };
 })();
 if (typeof module !== "undefined") module.exports = Motor;

@@ -76,7 +76,7 @@ function item(l) {
   const acesso = o ? [o.pdf && `<a href="${url(o.pdf)}" target="_blank" rel="noopener">PDF aberto</a>`, o.link && `<a href="${url(o.link)}" target="_blank" rel="noopener">Página da obra</a>`, o.licenca && e(o.licenca.toUpperCase())].filter(Boolean).join(" · ")
     : `<span class="fraca">${l.naoBuscada ? "Não procurada." : "Versão aberta não localizada."}</span>`;
   return `<article class="${l.foco ? "" : "sem-foco"} ${o && o.pdf ? "" : "sem-pdf"}"><h3>${e(o ? Motor.titulo(o.titulo) : r.titulo)}</h3>
-<p class="meta">${e(a.join("; "))}${a.length && ano ? " · " : ""}${ano}${l.foco ? ' · <span class="foco">no foco</span>' : ""}</p>
+<p class="meta">${e(a.join("; "))}${a.length && ano ? " · " : ""}${ano}${l.foco ? ' · <span class="foco">no tema</span>' : ""}</p>
 <p class="abnt">${e(txt)}</p><p class="pdf">${acesso}</p><p class="motivo">${e(l.motivo)}</p><button type="button" data-t="${e(txt)}">Copiar referência</button></article>`;
 }
 function mostrar(j, res, foco, nota) {
@@ -88,14 +88,16 @@ ${foco ? `<p>Tema da pesquisa: <b>${e(foco)}</b></p>` : ""}${nota ? `<p class="f
 ${res.erro ? `<div class="aviso">${e(res.erro)} O resultado abaixo está incompleto.</div>` : ""}
 ${!j.doutrina.length ? `<div class="aviso">${j.ementa ? "Esta ficha não traz o campo Doutrina: ou os ministros não citaram obras, ou foi copiada a lista de resultados em vez da ficha completa." : "Você informou só o número. Para ver também a doutrina citada pelos ministros, cole a ficha do STF (passo 3)."}</div>` : ""}
 ${j.ementa ? `<details><summary>Ementa</summary><p>${e(j.ementa)}</p></details>` : ""}
-${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
+${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}" data-ir="s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
 <p class="filtros ui nao-imprime">${foco ? '<label><input type="checkbox" data-c="so"> Só o que está no tema</label>' : ""}<label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>` : res.erro ? "" : "<p>Nada encontrado. Experimente informar outras palavras no tema.</p>"}
 ${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p>${g(t).map(item).join("")}</section>`).join("")}`;
   $("saida").focus({ preventScroll: true }); $("saida").scrollIntoView({ block: "start" });
 }
 $("saida").addEventListener("change", ev => { const c = ev.target.dataset.c; if (c) $("saida").classList.toggle(c, ev.target.checked); });
 $("saida").addEventListener("click", async ev => {
-  const b = ev.target; if (b.id === "imprimir") return print(); if (!b.dataset.t) return;
+  const b = ev.target;
+  if (b.dataset.ir) { ev.preventDefault(); return $(b.dataset.ir).scrollIntoView(); }
+  if (b.id === "imprimir") return print(); if (!b.dataset.t) return;
   let ok = true;
   try { await navigator.clipboard.writeText(b.dataset.t); }
   catch { const a = document.createElement("textarea"); a.value = b.dataset.t; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }

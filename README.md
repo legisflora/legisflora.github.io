@@ -4,6 +4,8 @@
 
 > Versão 0.1, experimental.
 
+**[▶ Abrir a ferramenta no navegador](https://htmlpreview.github.io/?https://github.com/brenooto/fundamentalis/blob/main/fundamentalis.html)**
+
 | Tipo de ligação | O que significa | Confiança |
 |---|---|---|
 | Citada no acórdão | O tribunal registra a obra no campo "Doutrina" da ficha | Alta |
@@ -13,7 +15,7 @@
 
 ## Use no navegador
 
-Baixe [`fundamentalis.html`](fundamentalis.html) e abra com dois cliques. Não há nada para instalar.
+Use o link acima ou baixe [`fundamentalis.html`](https://raw.githubusercontent.com/brenooto/fundamentalis/main/fundamentalis.html) e abra com dois cliques. Não há nada para instalar.
 Informe o julgado, o tema da pesquisa e, se quiser, cole a ficha do STF.
 
 ## Pela linha de comando, sem internet

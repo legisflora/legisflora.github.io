@@ -10,7 +10,7 @@ import pytest
 
 from fundamentalis.abnt import referencia
 from fundamentalis.ficha import ler
-from fundamentalis.fontes import Catalogo
+from fundamentalis.fontes import Catalogo, consulta_de_titulo
 from fundamentalis.ligar import ligar
 
 RAIZ = Path(__file__).parent.parent
@@ -22,6 +22,7 @@ const obras=JSON.parse(fs.readFileSync('exemplos/catalogo.json','utf8')).obras;
 M.ligar(j,new M.Catalogo(obras),%r).then(r=>console.log(JSON.stringify({
  doutrina:j.doutrina.map(d=>[d.autores,d.titulo,d.ano,d.original]),
  ligacoes:r.ligacoes.map(l=>[l.tipo,l.obra&&l.obra.id,l.motivo,l.foco,+l.pontos.toFixed(6)]),
+ titulos:j.doutrina.map(d=>M.consultaDeTitulo(d.titulo)),
  abnt:obras.map(o=>M.abnt(o,new Date(2026,11,22))),
  curtos:['adi 6387','ADI 6.387','re 1.010.606','REsp 1758799'].map(x=>M.ler(x).nome)})));
 """ % FOCO
@@ -36,6 +37,7 @@ def test_javascript_igual_ao_python():
     py = [[l.tipo, l.obra and l.obra["id"], l.motivo, l.foco, round(l.pontos, 6)] for l in ligar(j, cat, FOCO)]
     assert sorted(js["ligacoes"], key=chave) == sorted(py, key=chave)
     assert js["abnt"] == [referencia(o, date(2026, 12, 22)) for o in cat.obras]
+    assert js["titulos"] == [consulta_de_titulo(r.titulo) for r in j.doutrina]
     assert js["curtos"] == ["ADI 6387", "ADI 6387", "RE 1010606", "REsp 1758799"]
 
 

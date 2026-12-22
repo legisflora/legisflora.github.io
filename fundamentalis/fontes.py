@@ -1,6 +1,7 @@
 """Fontes de doutrina: OpenAlex (internet) e catálogo local (JSON)."""
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -8,6 +9,13 @@ import urllib.request
 
 API = "https://api.openalex.org/works"
 CAMPOS = "id,doi,display_name,publication_year,type,authorships,best_oa_location,primary_location,abstract_inverted_index"
+
+
+def consulta_de_titulo(titulo):
+    """Sem palavras de até 3 letras: a base exige todas, e os tribunais trocam "da" por "à"."""
+    palavras = re.sub(r"[,|:?]", " ", titulo).split()
+    fortes = [p for p in palavras if len(p) > 3]
+    return " ".join(fortes if len(fortes) >= 4 else palavras)
 
 
 class ErroDeFonte(RuntimeError):
@@ -61,7 +69,7 @@ class OpenAlex:
                 raise ErroDeFonte(f"Sem acesso ao OpenAlex: {e.reason}") from None
 
     def por_titulo(self, titulo):
-        limpo = " ".join(titulo.replace(",", " ").replace("|", " ").replace(":", " ").replace("?", " ").split())
+        limpo = consulta_de_titulo(titulo)
         return self._get(filter=f"title.search:{limpo}", **{"per-page": 5})
 
     def que_mencionam(self, julgado):
