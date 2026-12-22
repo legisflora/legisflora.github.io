@@ -1,14 +1,8 @@
 import json,re,sys,zipfile,collections
 from pathlib import Path
-regs={}
-for arq in sorted(Path(sys.argv[1]).rglob('*')):
-    if arq.suffix=='.zip':
-        z=zipfile.ZipFile(arq); ds=[json.load(z.open(i)) for i in z.infolist() if i.filename.endswith('.json')]
-    elif arq.suffix=='.json': ds=[json.load(open(arq))]
-    else: continue
-    for d in ds:
-        for x in d: regs[(arq.parent.name,x['id'])]=x
-    print(arq, arq.stat().st_size>>20,'MB',sum(map(len,ds)))
+sys.path.insert(0,'dados')
+from ler_stj import registros
+regs=registros(sys.argv[1])
 c=collections.Counter(); t=collections.Counter()
 for (o,_),x in regs.items(): c[o,x['siglaClasse']]+=1; t[o,x['siglaClasse']]+=len(x['ementa'] or '')
 for k,n in c.most_common(45): print(k,n,t[k]>>10,'KB')
