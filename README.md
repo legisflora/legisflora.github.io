@@ -6,7 +6,7 @@ Comece pelo tema ("obsolescência programada") ou por um julgado ("ADI 6387").
 
 > Versão 0.1, experimental.
 
-**[▶ Abrir a ferramenta no navegador](https://htmlpreview.github.io/?https://github.com/brenooto/fundamentalis/blob/main/legisflora.html)**
+**[▶ Abrir a ferramenta no navegador](https://legisflora.github.io)**
 
 | Tipo de ligação | O que significa | Confiança |
 |---|---|---|
@@ -17,7 +17,7 @@ Comece pelo tema ("obsolescência programada") ou por um julgado ("ADI 6387").
 
 ## Use no navegador
 
-Use o link acima ou baixe [`legisflora.html`](https://raw.githubusercontent.com/brenooto/fundamentalis/main/legisflora.html) e abra com dois cliques. Não há nada para instalar.
+Use o link acima ou baixe [`index.html`](https://raw.githubusercontent.com/legisflora/legisflora.github.io/main/docs/index.html) e abra com dois cliques. Não há nada para instalar.
 
 - **Só o tema:** traz a doutrina, os julgados que ela menciona, expressões equivalentes e links para a pesquisa do STJ e do STF já preenchida.
 - **Com um julgado:** traz a doutrina ligada a ele. Colando a ficha do STF, aparecem também as obras citadas pelos ministros.

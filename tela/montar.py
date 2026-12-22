@@ -1,4 +1,4 @@
-"""Junta modelo, motor e exemplo num só arquivo: legisflora.html. Uso: python3 tela/montar.py"""
+"""Junta modelo, motor e exemplo num só arquivo: docs/index.html. Uso: python3 tela/montar.py"""
 import base64
 import json
 from pathlib import Path
@@ -21,5 +21,5 @@ def montar():
 
 
 if __name__ == "__main__":
-    (RAIZ / "legisflora.html").write_text(montar(), encoding="utf-8")
-    print("legisflora.html atualizado")
+    (RAIZ / "docs/index.html").write_text(montar(), encoding="utf-8")
+    print("docs/index.html atualizado")
