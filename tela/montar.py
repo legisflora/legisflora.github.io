@@ -11,7 +11,8 @@ def montar():
                "obras": json.loads(ler("exemplos/catalogo.json"))["obras"]}
     dados = json.dumps(exemplo, ensure_ascii=False).replace("</", "<\\/")
     return (ler("tela/modelo.html").replace("/*MOTOR*/", ler("tela/motor.js"))
-            .replace("/*EXEMPLO*/null", dados))
+            .replace("/*EXEMPLO*/null", dados)
+            .replace("/*SINONIMOS*/[]", json.dumps(json.loads(ler("tela/sinonimos.json")), ensure_ascii=False)))
 
 
 if __name__ == "__main__":

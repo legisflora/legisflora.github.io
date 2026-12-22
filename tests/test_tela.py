@@ -45,3 +45,27 @@ def test_pagina_publicada_esta_atualizada():
     sys.path.insert(0, str(RAIZ / "tela"))
     from montar import montar
     assert (RAIZ / "fundamentalis.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"
+
+
+JS_TEMA = r"""
+const M=require('./tela/motor.js'),fs=require('fs');
+const S=JSON.parse(fs.readFileSync('tela/sinonimos.json','utf8'));
+const o=(id,titulo,resumo='',autores=['Ana Lima'])=>({id,titulo,resumo,autores});
+const base=[o('1','Obsolescência programada'),o('2','OBSOLESCÊNCIA PROGRAMADA.'),o('3','Consumo','trata da obsolescência programada, REsp 984.106/SC'),o('4','Reparo','Recurso Especial nº 984.106 e REsp n. 1.787.287')];
+M.pesquisarTema('obsolescência programada',new M.Catalogo(base)).then(r=>console.log(JSON.stringify({
+ em:["REsp 1.787.287/SP e Recurso Especial nº 984.106","ADIs 6.387","re 2020 e em 2019","AREsp 1234567, RE 1.010.606","pré 500"].map(M.julgadosEm),
+ q:['a b','obsolescência programada, consumidor','"vida útil" produto','aspas " soltas','x (y) | z?'].map(M.consultaDeTema),
+ rel:M.relacionadas('a Obsolescencia Programada em celulares',S), nada:M.relacionadas('usucapião',S),
+ ids:r.obras.map(x=>x.obra.id), mot:r.obras.map(x=>x.motivo), jul:r.julgados.map(j=>[j.nome,j.obras.length])})));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="requer Node.js")
+def test_pesquisa_por_tema():
+    js = json.loads(subprocess.run(["node", "-e", JS_TEMA], cwd=RAIZ, capture_output=True, text=True, check=True, encoding="utf-8").stdout)
+    assert js["em"] == [["REsp 1787287", "REsp 984106"], ["ADI 6387"], [], ["AREsp 1234567", "RE 1010606"], []]
+    assert js["q"] == ["a b", '"obsolescência programada" consumidor', '"vida útil" produto', "aspas soltas", "x y z"]
+    assert "vida útil do produto vício oculto" in js["rel"] and js["nada"] == []
+    assert js["ids"] == ["1", "3", "4"]      # o segundo é o mesmo artigo, repetido
+    assert js["mot"][0] == "O tema está no título." and js["mot"][1] == "O tema está no resumo."
+    assert js["jul"] == [["REsp 984106", 2], ["REsp 1787287", 1]]

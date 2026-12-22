@@ -30,24 +30,27 @@ nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0;font-size:.92rem}
 article{padding:14px 0;border-bottom:1px solid var(--linha)}.abnt{font-size:.94rem;overflow-wrap:anywhere}
 .foco{background:var(--fundo);padding:1px 7px;border-radius:3px;color:var(--cor);font-weight:600}
 .so .sem-foco,.sopdf .sem-pdf{display:none}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td{padding:9px 14px 9px 0;border-bottom:1px solid var(--linha)}td:not(:first-child){width:52px}
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
 @media print{form,.nao-imprime,article button{display:none!important}body{font-size:12pt}article{break-inside:avoid}}
 </style>
 </head>
 <body><main>
 <header class="nao-imprime"><h1>Fundamentalis</h1>
-<p>Informe um julgado e veja os livros e artigos ligados a ele, com o motivo de cada ligação.</p></header>
+<p>Pesquise um tema e encontre doutrina e jurisprudência, com o motivo de cada resultado.</p></header>
 <form id="f" autocomplete="off">
-  <div class="campo"><label for="num">1. Qual é o julgado?</label>
-    <p class="dica">Classe e número. Exemplo: ADI 6387</p>
-    <input id="num" type="text" placeholder="ADI 6387"></div>
-  <div class="campo"><label for="foco">2. Qual é o tema da sua pesquisa? <span class="fraca">(opcional)</span></label>
-    <p class="dica">Duas a quatro palavras. Exemplo: consentimento algoritmo consumidor</p>
-    <input id="foco" type="text"></div>
-  <div class="campo"><label for="ficha">3. Ficha do STF <span class="fraca">(opcional, mas traz a doutrina citada pelos ministros)</span></label>
-    <ol class="ui"><li><button type="button" id="stf">Abrir o julgado no STF</button></li>
-      <li>Lá, clique no nome do julgado, em azul.</li><li>Tecle Ctrl + A e Ctrl + C (no Mac, Command).</li><li>Volte aqui, clique no quadro e tecle Ctrl + V.</li></ol>
-    <textarea id="ficha" placeholder="Cole aqui"></textarea></div>
-  <div class="acoes"><button class="principal" id="ir">Encontrar doutrina</button><button type="button" id="exemplo">Ver um exemplo pronto</button></div>
+  <div class="campo"><label for="foco">O que você está pesquisando?</label>
+    <p class="dica">Escreva o tema da peça ou do artigo. Exemplo: obsolescência programada</p>
+    <input id="foco" type="text" placeholder="obsolescência programada"></div>
+  <details id="dj"><summary>Já tenho um julgado</summary>
+    <div class="campo" style="margin-top:12px"><label for="num">Número do julgado</label>
+      <p class="dica">Classe e número. Exemplo: ADI 6387 ou REsp 984106</p>
+      <input id="num" type="text"></div>
+    <div class="campo"><label for="ficha">Ficha do STF <span class="fraca">(opcional: traz a doutrina citada pelos ministros)</span></label>
+      <ol class="ui"><li><button type="button" id="stf">Abrir o julgado no STF</button></li>
+        <li>Lá, clique no nome do julgado, em azul.</li><li>Tecle Ctrl + A e Ctrl + C (no Mac, Command).</li><li>Volte aqui, clique no quadro e tecle Ctrl + V.</li></ol>
+      <textarea id="ficha" placeholder="Cole aqui"></textarea></div></details>
+  <div class="acoes" style="margin-top:20px"><button class="principal" id="ir">Pesquisar</button><button type="button" id="exemplo">Ver um exemplo com julgado</button></div>
   <details><summary>Mais opções</summary>
     <label for="chave">Chave do OpenAlex</label><p class="dica">Só é necessária se o limite gratuito do dia acabar. Crie a sua em <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org</a>. Ela não fica salva nesta página.</p>
     <input id="chave" type="password" autocomplete="off"></details>
@@ -60,7 +63,7 @@ article{padding:14px 0;border-bottom:1px solid var(--linha)}.abnt{font-size:.94r
 </main>
 <script>/*MOTOR*/</script>
 <script>
-const EXEMPLO = /*EXEMPLO*/null;
+const EXEMPLO = /*EXEMPLO*/null, SINONIMOS = /*SINONIMOS*/[];
 const $ = id => document.getElementById(id);
 const e = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const url = u => /^https?:\/\//i.test(u || "") ? e(u) : "#";
@@ -70,6 +73,10 @@ const SECOES = {
   indicio: ["Indício de citação", "A busca no texto integral apontou o julgado. Abra o trabalho e confirme antes de usar."],
   tema: ["Mesmo tema", "Sem citação conhecida. É sugestão por semelhança de assunto."]};
 const linkStf = q => "https://jurisprudencia.stf.jus.br/pages/search?base=acordaos&sinonimo=true&plural=true&page=1&pageSize=10&sort=_score&sortBy=desc&queryString=" + encodeURIComponent(q);
+// O STJ não entende acentos no endereço; a pesquisa dele os ignora de qualquer forma.
+const linkStj = q => "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&O=JT&livre=" + encodeURIComponent(Motor.semAcento(q).replace(/,/g, " ")).replace(/%20/g, "+");
+const linkJulgado = nome => { const [c, n] = nome.split(" "); return /REsp$/.test(c) ? linkStj(c === "REsp" ? `('RESP' INPATH(CLAS) AND '${n}' INPATH(NUM))` : nome) : linkStf(nome); };
+const ext = (h, t) => `<a href="${url(h)}" target="_blank" rel="noopener">${t}</a>`;
 
 function item(l) {
   const o = l.obra, r = l.referencia, a = o ? o.autores : r.autores, ano = (r ? r.ano : o.ano) || "", txt = r ? Motor.citacao(r) : Motor.abnt(o);
@@ -81,22 +88,42 @@ function item(l) {
 }
 function mostrar(j, res, foco, nota) {
   const g = t => res.ligacoes.filter(l => l.tipo === t), tipos = Motor.ORDEM.filter(t => g(t).length);
-  const meta = [j.relator, j.orgao, j.julgamento && `julgado em ${j.julgamento}`].filter(Boolean).map(e).concat(`<a href="${url(j.url || linkStf(j.nome))}" target="_blank" rel="noopener">ver no STF</a>`).join(" · ");
+  const meta = [j.relator, j.orgao, j.julgamento && `julgado em ${j.julgamento}`].filter(Boolean).map(e).concat(`${ext(j.url || linkJulgado(j.nome), "ver no tribunal")}`).join(" · ");
   $("saida").className = "";
   $("saida").innerHTML = `<h2 style="font-size:1.6rem">${e(j.titulo)}</h2><p class="meta">${meta}</p>
 ${foco ? `<p>Tema da pesquisa: <b>${e(foco)}</b></p>` : ""}${nota ? `<p class="fraca">${e(nota)}</p>` : ""}
 ${res.erro ? `<div class="aviso">${e(res.erro)} O resultado abaixo está incompleto.</div>` : ""}
-${!j.doutrina.length ? `<div class="aviso">${j.ementa ? "Esta ficha não traz o campo Doutrina: ou os ministros não citaram obras, ou foi copiada a lista de resultados em vez da ficha completa." : "Você informou só o número. Para ver também a doutrina citada pelos ministros, cole a ficha do STF (passo 3)."}</div>` : ""}
+${!j.doutrina.length ? `<div class="aviso">${j.ementa ? "Esta ficha não traz o campo Doutrina: ou os ministros não citaram obras, ou foi copiada a lista de resultados em vez da ficha completa." : /REsp$/.test(j.classe) ? "A doutrina citada pelos ministros do STJ ainda não é lida pela ferramenta. Abaixo estão os trabalhos que mencionam o julgado ou tratam do tema." : "Você informou só o número. Para ver também a doutrina citada pelos ministros, cole a ficha do STF em “Já tenho um julgado”."}</div>` : ""}
 ${j.ementa ? `<details><summary>Ementa</summary><p>${e(j.ementa)}</p></details>` : ""}
 ${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}" data-ir="s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
 <p class="filtros ui nao-imprime">${foco ? '<label><input type="checkbox" data-c="so"> Só o que está no tema</label>' : ""}<label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>` : res.erro ? "" : "<p>Nada encontrado. Experimente informar outras palavras no tema.</p>"}
 ${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p>${g(t).map(item).join("")}</section>`).join("")}`;
   $("saida").focus({ preventScroll: true }); $("saida").scrollIntoView({ block: "start" });
 }
+function mostrarTema(tema, r) {
+  const rel = Motor.relacionadas(tema, SINONIMOS), n = r.obras.length;
+  $("saida").className = "";
+  $("saida").innerHTML = `<h2 style="font-size:1.6rem">${e(tema)}</h2>
+${r.erro ? `<div class="aviso">${e(r.erro)} O resultado abaixo está incompleto.</div>` : ""}
+<nav><a href="#s-juris" data-ir="s-juris">Jurisprudência</a><a href="#s-dout" data-ir="s-dout">Doutrina (${n})</a></nav>
+${rel.length ? `<div class="nao-imprime"><p class="ui"><b>Outras formas de dizer isso.</b> Os tribunais podem usar palavras diferentes das suas. Pesquise também:</p><p class="fichas">${rel.map(x => `<button type="button" data-tema="${e(x)}">${e(x)}</button>`).join("")}</p></div>` : ""}
+<section id="s-juris"><h2>Jurisprudência</h2>
+<p class="fraca">Abre a pesquisa oficial de cada tribunal, já preenchida.</p>
+<table class="ui"><tbody>${[tema, ...rel].map(x => `<tr><td>${e(x)}</td><td>${ext(linkStj(x), "STJ")}</td><td>${ext(linkStf(x), "STF")}</td></tr>`).join("")}</tbody></table>
+${r.julgados.length ? `<h3 style="margin-top:26px">Julgados mencionados pela doutrina</h3><p class="fraca">Aparecem no título ou no resumo de trabalhos sobre o tema. Leia o inteiro teor antes de citar.</p>
+${r.julgados.map(j => `<article><h3>${e(j.nome)}</h3><p class="motivo">Mencionado em: ${j.obras.slice(0, 3).map(o => ext(o.link, e(Motor.titulo(o.titulo)))).join("; ")}${j.obras.length > 3 ? ` e mais ${j.obras.length - 3}` : ""}.</p>
+<p class="pdf">${ext(linkJulgado(j.nome), "Abrir no tribunal")}</p><button type="button" data-julgado="${e(j.nome)}">Ver a doutrina deste julgado</button></article>`).join("")}` : `<p class="fraca" style="margin-top:14px">Nenhum título ou resumo encontrado cita número de julgado. Use os links acima.</p>`}</section>
+<section id="s-dout"><h2>Doutrina</h2>
+${n ? `<p class="fraca">${n < r.total ? `Os ${n} mais relevantes de ${r.total.toLocaleString("pt-BR")} trabalhos encontrados.` : `${n} ${n === 1 ? "trabalho encontrado" : "trabalhos encontrados"}.`}</p>
+<p class="filtros ui nao-imprime"><label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>${r.obras.map(item).join("")}` : r.erro ? "" : "<p>Nada encontrado. Use menos palavras ou experimente outra expressão.</p>"}</section>`;
+  $("saida").focus({ preventScroll: true }); $("saida").scrollIntoView({ block: "start" });
+}
 $("saida").addEventListener("change", ev => { const c = ev.target.dataset.c; if (c) $("saida").classList.toggle(c, ev.target.checked); });
 $("saida").addEventListener("click", async ev => {
   const b = ev.target;
   if (b.dataset.ir) { ev.preventDefault(); return $(b.dataset.ir).scrollIntoView(); }
+  if (b.dataset.tema) { $("foco").value = b.dataset.tema; $("num").value = $("ficha").value = ""; return pesquisar(); }
+  if (b.dataset.julgado) { $("num").value = b.dataset.julgado; $("ficha").value = ""; $("dj").open = true; return pesquisar(); }
   if (b.id === "imprimir") return print(); if (!b.dataset.t) return;
   let ok = true;
   try { await navigator.clipboard.writeText(b.dataset.t); }
@@ -104,28 +131,34 @@ $("saida").addEventListener("click", async ev => {
   b.textContent = ok ? "Copiada" : "Não foi possível copiar"; setTimeout(() => b.textContent = "Copiar referência", 1800);
 });
 let ctl = null;
-async function buscar(j, fonte, foco, nota) {
+async function rodar(tarefa) {
   $("erro").hidden = true; $("saida").innerHTML = ""; $("andamento").hidden = false; $("ir").disabled = $("exemplo").disabled = true;
   $("andamento").scrollIntoView({ block: "center" });
-  try { mostrar(j, await Motor.ligar(j, fonte, foco, (p, m) => { $("barra").value = p; $("passo").textContent = m; }), foco, nota); }
-  catch (x) { if (x.name !== "AbortError") { falha("Algo deu errado: " + x.message); console.error(x); } }
+  try { await tarefa((p, m) => { $("barra").value = p; $("passo").textContent = m; }); }
+  catch (x) { if (x.name !== "AbortError") { falha(x.message); console.error(x); } }
   finally { $("andamento").hidden = true; $("ir").disabled = $("exemplo").disabled = false; }
 }
+const buscar = (j, fonte, foco, nota) => rodar(async av => mostrar(j, await Motor.ligar(j, fonte, foco, av), foco, nota));
 function falha(m) { $("erro").textContent = m; $("erro").hidden = false; $("erro").scrollIntoView({ block: "center" }); }
-$("stf").onclick = () => { const n = $("num").value.trim(); if (!n) { falha("Escreva primeiro o número do julgado, no passo 1."); return $("num").focus(); } $("erro").hidden = true; open(linkStf(n), "_blank", "noopener"); };
+$("stf").onclick = () => { const n = $("num").value.trim(); if (!n) { falha("Escreva primeiro o número do julgado."); return $("num").focus(); } $("erro").hidden = true; open(linkStf(n), "_blank", "noopener"); };
 $("parar").onclick = () => ctl && ctl.abort();
-$("exemplo").onclick = () => { $("num").value = "ADI 6387"; $("foco").value = EXEMPLO.foco; $("ficha").value = EXEMPLO.ficha;
-  buscar(Motor.ler(EXEMPLO.ficha), new Motor.Catalogo(EXEMPLO.obras), EXEMPLO.foco, "Exemplo gravado, com parte dos resultados. Para a busca completa, clique em “Encontrar doutrina”."); };
-$("f").onsubmit = ev => {
-  ev.preventDefault();
-  const ficha = $("ficha").value.trim(), num = $("num").value.trim(); let j;
-  if (!ficha && !num) { falha("Escreva o número do julgado, no passo 1."); return $("num").focus(); }
-  try {
+$("exemplo").onclick = () => { $("num").value = "ADI 6387"; $("foco").value = EXEMPLO.foco; $("ficha").value = EXEMPLO.ficha; $("dj").open = true;
+  buscar(Motor.ler(EXEMPLO.ficha), new Motor.Catalogo(EXEMPLO.obras), EXEMPLO.foco, "Exemplo gravado, com parte dos resultados. Para a busca completa, clique em “Pesquisar”."); };
+function pesquisar() {
+  let tema = $("foco").value.trim(), num = $("num").value.trim(), j; const ficha = $("ficha").value.trim();
+  if (!num && !ficha && /^[a-z]{2,6}\s*(n[º°.o]*\s*)?\d[\d.]*$/i.test(tema)) {      // digitou o julgado no campo do tema
+    try { Motor.ler(tema); $("num").value = num = tema; $("foco").value = tema = ""; $("dj").open = true; } catch { /* é tema mesmo */ }
+  }
+  if (!tema && !num && !ficha) { falha("Escreva o que você está pesquisando."); return $("foco").focus(); }
+  if (num || ficha) try {
     j = Motor.ler(ficha || num);
     if (ficha && num) { const d = Motor.ler(num); if (d.nome !== j.nome) return falha(`Você escreveu ${d.nome}, mas a ficha colada é de ${j.nome}. Corrija um dos dois.`); }
   } catch (x) { return falha(x.message); }
   ctl = new AbortController();
-  buscar(j, new Motor.OpenAlex($("chave").value.trim(), ctl.signal), $("foco").value.trim());
-};
+  const fonte = new Motor.OpenAlex($("chave").value.trim(), ctl.signal);
+  if (j) return buscar(j, fonte, tema);
+  return rodar(async av => mostrarTema(tema, await Motor.pesquisarTema(tema, fonte, av)));
+}
+$("f").onsubmit = ev => { ev.preventDefault(); pesquisar(); };
 </script>
 </body></html>

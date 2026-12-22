@@ -169,7 +169,7 @@ const Motor = (() => {
         let r;
         try { r = await fetch(`${this.api}?${q}`, { signal: this.sinal }); }
         catch (x) { if (x.name === "AbortError") throw x; throw new ErroDeFonte("Não consegui falar com a base de artigos (OpenAlex). Confira a internet; a rede do escritório pode estar bloqueando o acesso."); }
-        if (r.ok) return (await r.json()).results.map(converter);
+        if (r.ok) { const d = await r.json(), l = d.results.map(converter); l.total = d.meta ? d.meta.count : l.length; return l; }
         if (r.status === 429 && t < 2) { await new Promise(ok => setTimeout(ok, 1500 * (t + 1))); continue; }
         if (r.status === 429) throw new ErroDeFonte("O limite gratuito de buscas de hoje acabou. Tente amanhã ou use uma chave gratuita (veja “Mais opções”).");
         if (r.status === 401 || r.status === 403) throw new ErroDeFonte("A base de artigos recusou o acesso. Se você informou uma chave, confira se ela está certa.");
@@ -179,11 +179,13 @@ const Motor = (() => {
     porTitulo(t) { return this.get({ filter: "title.search:" + consultaDeTitulo(t), "per-page": 5 }); }
     queMencionam(j) { return this.get({ search: [...new Set([j.numero, comPonto(j.numero)])].map(n => `"${j.classe} ${n}"`).join(" OR "), "per-page": 25 }); }
     porTema(c) { return this.get({ search: c, filter: "language:pt,topics.field.id:33", "per-page": 25 }); }
+    pesquisa(c, n) { return this.get({ search: c, filter: "language:pt,topics.field.id:33", "per-page": n }); }
   }
   class Catalogo {
     constructor(obras) { this.obras = obras; }
     async porTitulo() { return this.obras; }
     async queMencionam() { return this.obras.filter(o => (o.origem || []).includes("mencao")); }
+    async pesquisa() { return this.obras; }
     async porTema() { return this.obras.filter(o => (o.origem || []).includes("tema")); }
   }
 
@@ -250,6 +252,55 @@ const Motor = (() => {
     return { ligacoes: ligs, erro };
   }
 
+  /* ---------- pesquisa só pelo tema ---------- */
+  const CITAVEIS = "REsp|AREsp|EREsp|ADI|ADC|ADO|ADPF|ARE|RE|HC|Rcl";
+  function julgadosEm(texto) {                                   // "REsp 1.787.287", "Recurso Especial nº 984.106"
+    const re = new RegExp(`(?<![\\p{L}\\d])(?:(${CITAVEIS})|recurso especial)s?\\s*(?:n\\.?\\s?[º°o.]*\\s*)?(\\d{1,3}(?:\\.\\d{3})+|\\d{3,7})(?![\\d])`, "giu");
+    const nomes = new Set();
+    for (const m of (texto || "").matchAll(re)) {
+      const c = m[1] ? CITAVEIS.split("|").find(x => x === m[1]) : "REsp";
+      if (c) nomes.add(`${c} ${m[2].replace(/\./g, "")}`);        // sigla exige grafia exata: "re 2020" não é RE
+    }
+    return [...nomes];
+  }
+  function consultaDeTema(t) {                                   // vírgula separa expressões: a, b -> "a" "b"
+    t = t.replace(/[“”]/g, '"').replace(/[|:?!*()\[\]~^\\]/g, " ").replace(/\s+/g, " ").trim();
+    if ((t.match(/"/g) || []).length % 2) t = t.replace(/"/g, "");
+    if (!t.includes(",") || t.includes('"')) return t.replace(/,/g, " ").replace(/\s+/g, " ").trim();
+    return t.split(",").map(p => p.trim()).filter(Boolean).map(p => p.includes(" ") ? `"${p}"` : p).join(" ");
+  }
+  function relacionadas(tema, lista) {
+    const n = ` ${normalizar(tema)} `, vistos = new Set([n.trim()]), saida = [];
+    for (const g of lista) if (g.termos.some(t => n.includes(` ${normalizar(t)} `)))
+      for (const r of g.relacionados) if (!vistos.has(normalizar(r))) { vistos.add(normalizar(r)); saida.push(r); }
+    return saida.slice(0, 5);
+  }
+  async function pesquisarTema(tema, fonte, avisar = () => {}, max = 30) {
+    const c = consultaDeTema(tema), alvo = [...new Set(termos(tema))]; let erro = null;
+    avisar(0.1, "Procurando doutrina sobre o tema");
+    const lista = await fonte.pesquisa(c, 100);
+    avisar(0.6, "Procurando julgados mencionados nesses trabalhos");
+    let extra = [];
+    try { extra = await fonte.pesquisa(`${c} AND (REsp OR "recurso especial")`, 50); }
+    catch (x) { if (!(x instanceof ErroDeFonte)) throw x; erro = x.message; }
+    const ids = new Set(), chaves = new Set(), unicas = [];
+    for (const o of [...lista, ...extra]) {                      // o mesmo artigo aparece em mais de um repositório
+      const k = normalizar(o.titulo) + "|" + (o.autores[0] ? palavras(o.autores[0]).pop() : "");
+      if (ids.has(o.id) || chaves.has(k)) continue;
+      ids.add(o.id); chaves.add(k); unicas.push(o);
+    }
+    const daLista = new Set(lista.map(o => o.id)), mapa = new Map();
+    for (const o of unicas) for (const nome of julgadosEm(`${o.titulo} . ${o.resumo || ""}`))
+      mapa.set(nome, [...(mapa.get(nome) || []), o]);
+    const cobre = t => { const p = [...new Set(termos(t))]; return alvo.length > 0 && alvo.every(a => p.some(x => aparentados(a, x))); };
+    const obras = unicas.filter(o => daLista.has(o.id)).slice(0, max).map(o => ({
+      tipo: "tema", obra: o, foco: false, pontos: 0,
+      motivo: cobre(o.titulo) ? "O tema está no título." : cobre(`${o.titulo} ${o.resumo || ""}`) ? "O tema está no resumo." : "O tema aparece no texto completo. Abra para conferir." }));
+    avisar(1, "Pronto");
+    return { obras, erro, total: lista.total ?? lista.length,
+      julgados: [...mapa].map(([nome, obras]) => ({ nome, obras })).sort((a, b) => b.obras.length - a.obras.length).slice(0, 15) };
+  }
+
   /* ---------- ABNT ---------- */
   const MESES = "jan. fev. mar. abr. maio jun. jul. ago. set. out. nov. dez.".split(" ");
   function autorAbnt(nome) {
@@ -277,6 +328,6 @@ const Motor = (() => {
     const quem = r.autores.join("; ");
     return quem + (quem.endsWith(".") ? " " : ". ") + r.original.replace(/^_+/, "").replace(/^[. ]+/, "");
   };
-  return { ler, separar, ligar, menciona, mesmaObra, abnt, titulo, citacao, consultaDeTitulo, OpenAlex, Catalogo, ORDEM };
+  return { ler, separar, ligar, menciona, mesmaObra, abnt, titulo, citacao, consultaDeTitulo, julgadosEm, consultaDeTema, relacionadas, pesquisarTema, semAcento, OpenAlex, Catalogo, ORDEM };
 })();
 if (typeof module !== "undefined") module.exports = Motor;

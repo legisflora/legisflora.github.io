@@ -1,6 +1,8 @@
 # Fundamentalis
 
-**Parte de um julgado brasileiro e encontra a doutrina ligada a ele**, dizendo sempre *por que* cada obra aparece.
+**Pesquisa um tema jurídico e liga doutrina e jurisprudência brasileiras**, dizendo sempre *por que* cada resultado aparece.
+
+Comece pelo tema ("obsolescência programada") ou por um julgado ("ADI 6387").
 
 > Versão 0.1, experimental.
 
@@ -16,7 +18,11 @@
 ## Use no navegador
 
 Use o link acima ou baixe [`fundamentalis.html`](https://raw.githubusercontent.com/brenooto/fundamentalis/main/fundamentalis.html) e abra com dois cliques. Não há nada para instalar.
-Informe o julgado, o tema da pesquisa e, se quiser, cole a ficha do STF.
+
+- **Só o tema:** traz a doutrina, os julgados que ela menciona, expressões equivalentes e links para a pesquisa do STJ e do STF já preenchida.
+- **Com um julgado:** traz a doutrina ligada a ele. Colando a ficha do STF, aparecem também as obras citadas pelos ministros.
+
+As expressões equivalentes ficam em [`tela/sinonimos.json`](tela/sinonimos.json). Sugestões são bem-vindas, e não é preciso programar.
 
 ## Pela linha de comando, sem internet
 
@@ -43,6 +49,7 @@ Não publique a sua chave.
 
 ## Limites
 
+- A pesquisa por tema não lista os acórdãos dentro da tela: abre a pesquisa oficial do tribunal.
 - Lê apenas fichas do STF, copiadas à mão. O programa não raspa o site do tribunal.
 - Muitas obras citadas são livros sem versão aberta: aparece a referência, não o texto.
 - A ausência de resultado não prova que não exista doutrina sobre o tema.
@@ -54,7 +61,8 @@ Não publique a sua chave.
 
 - [ ] Ler o PDF e mostrar o trecho e a página em que o julgado é citado
 - [ ] Oasisbr como segunda fonte (teses, dissertações e revistas nacionais)
-- [ ] Acórdãos do STJ, pelo portal de dados abertos
+- [x] Pesquisa só pelo tema
+- [ ] Acórdãos do STJ dentro da tela, pelo portal de dados abertos
 - [ ] Base de ligações conferidas por especialistas, para medir os acertos
 - [x] Interface para quem não usa o terminal
 
