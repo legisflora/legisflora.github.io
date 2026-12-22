@@ -26,7 +26,7 @@ def montar():
     dados = json.dumps(exemplo, ensure_ascii=False).replace("</", "<\\/")
     fonte = lambda nome: base64.b64encode((RAIZ / f"tela/fontes/{nome}-latin.woff2").read_bytes()).decode()
     estilo = (ler("tela/estilo.css").replace("/*FONTE*/", fonte("InterTight"))
-              .replace("/*FONTE-GOTICA*/", fonte("ManufacturingConsent")))
+              .replace("/*FONTE-TITULO*/", fonte("InstrumentSerif")))
     return (ler("tela/modelo.html").replace("/*ESTILO*/", estilo)
             .replace("<!--FEIXE-->", feixe()).replace("/*MOTOR*/", ler("tela/motor.js"))
             .replace("/*EXEMPLO*/null", dados)

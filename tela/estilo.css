@@ -1,15 +1,15 @@
 @font-face{font-family:'Inter Tight';font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,/*FONTE*/) format('woff2')}
-@font-face{font-family:'Manufacturing Consent';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,/*FONTE-GOTICA*/) format('woff2')}
-:root{color-scheme:dark;--gotica:'Manufacturing Consent','Old English Text MT',serif;--papel:#17181a;--painel:#1f2123;--tinta:#fff;--texto:#d3d5d7;--fraca:#a0a3a6;--linha:#3a3d40;--traco:#74787c}
+@font-face{font-family:'Instrument Serif';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,/*FONTE-TITULO*/) format('woff2')}
+:root{color-scheme:dark;--titulo:'Instrument Serif','Times New Roman',serif;--papel:#17181a;--painel:#1f2123;--tinta:#fff;--texto:#d3d5d7;--fraca:#a0a3a6;--linha:#3a3d40;--traco:#74787c}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:var(--papel);-webkit-text-size-adjust:100%}
-body{margin:0;position:relative;color:var(--texto);font:400 1rem/1.6 'Suisse Intl','Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.008em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;position:relative;color:var(--texto);font:350 1.03rem/1.55 'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 main{position:relative;max-width:1240px;margin:auto;padding:clamp(48px,11vh,120px) clamp(20px,6vw,80px) 80px}
 .feixe{position:absolute;top:0;right:0;width:100%;height:100vh;min-height:680px;max-height:1100px;pointer-events:none;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
 .feixe path{fill:none;stroke:#fff;stroke-width:1}
 
 h1,h2,h3{color:var(--tinta);margin:0;text-wrap:balance}
-h1{font-family:var(--gotica);font-size:clamp(3.35rem,9vw,6.9rem);font-weight:400;line-height:1.05;letter-spacing:0}
+h1{font-family:var(--titulo);font-size:clamp(4rem,12vw,9.2rem);font-weight:400;line-height:.95;letter-spacing:-.03em;margin-left:-.02em}
 h2{font-size:1.75rem;font-weight:300;line-height:1.2;letter-spacing:-.012em}
 h3{font-size:1.16rem;font-weight:400;line-height:1.4}
 h1,h2{font-kerning:normal}p{margin:6px 0}b{font-weight:500;color:var(--tinta)}
@@ -43,12 +43,12 @@ progress::-webkit-progress-bar{background:var(--linha)}progress::-webkit-progres
 #parar{margin-top:10px}
 
 #saida{scroll-margin-top:0}#saida:not(:empty){margin-top:72px;padding-top:56px;border-top:1px solid var(--linha)}#saida:focus{outline:none}
-#saida>h2{font-size:clamp(2rem,4.6vw,3.3rem)!important;font-weight:200;line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;overflow-wrap:anywhere}
+#saida>h2{font-family:var(--titulo);font-size:clamp(2.6rem,5.6vw,4.3rem)!important;font-weight:400;line-height:1.02;letter-spacing:-.022em;margin-bottom:12px;overflow-wrap:anywhere}
 #saida>:is(p,div,details){max-width:46em}
 nav{display:flex;flex-wrap:wrap;gap:8px 28px;margin:22px 0 28px}
 .fichas{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 section{margin-top:72px;padding-top:28px;border-top:1px solid var(--traco);scroll-margin-top:0}
-section>h2{font-family:var(--gotica);font-size:2.55rem;font-weight:400;line-height:1.1;letter-spacing:.005em;margin-bottom:10px}
+section>h2{font-family:var(--titulo);font-size:2.6rem;font-weight:400;line-height:1.02;letter-spacing:-.018em;margin-bottom:10px}
 .filtros{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:16px 0}
 .filtros label{display:flex;gap:9px;align-items:center;font-weight:400;color:var(--texto)}input[type=checkbox]{accent-color:#fff;width:17px;height:17px;margin:0}
 article{padding:26px 0;border-bottom:1px solid var(--linha)}article button{margin-top:12px}
@@ -69,6 +69,6 @@ footer{padding-top:24px;border-top:1px solid var(--linha);max-width:none}footer 
 @media print{
   :root{color-scheme:light;--papel:#fff;--painel:#fff;--tinta:#000;--texto:#111;--fraca:#444;--linha:#bbb;--traco:#777}
   form,footer,.feixe,.nao-imprime,article button{display:none!important}
-  body{font-size:11pt}main{padding:0;max-width:none}#saida:not(:empty){margin:0;padding:0;border:0}#saida>h2{font-size:22pt!important;font-weight:300}
+  body{font-size:11pt}main{padding:0;max-width:none}#saida:not(:empty){margin:0;padding:0;border:0}#saida>h2{font-size:26pt!important}
   section{display:block;margin-top:24pt}section>h2{position:static}article{break-inside:avoid;padding:10pt 0}
 }
