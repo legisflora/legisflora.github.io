@@ -11,7 +11,12 @@
 | Indício de citação | A busca no texto integral apontou o julgado | Conferir |
 | Mesmo tema | Só semelhança de assunto | Sugestão |
 
-## Experimente sem internet
+## Use no navegador
+
+Baixe [`docs/index.html`](docs/index.html) e abra com dois cliques. Não há nada para instalar.
+Informe o julgado, o tema da pesquisa e, se quiser, cole a ficha do STF.
+
+## Pela linha de comando, sem internet
 
 Requer Python 3.10 ou mais recente. Não há nada para instalar.
 
@@ -25,7 +30,7 @@ Abra o `relatorio.html` gerado. O exemplo é a ADI 6387 (STF, 2020), com metadad
 
 1. Na [pesquisa do STF](https://jurisprudencia.stf.jus.br), abra o acórdão em "Resultado completo".
 2. Copie a página inteira e salve como texto, por exemplo `meu-julgado.txt`.
-3. Crie uma chave gratuita em [openalex.org](https://openalex.org) e rode:
+3. Rode o comando abaixo. A chave gratuita do [openalex.org](https://openalex.org) é opcional e aumenta o limite diário:
 
 ```
 export OPENALEX_API_KEY="sua-chave"
@@ -49,7 +54,7 @@ Não publique a sua chave.
 - [ ] Oasisbr como segunda fonte (teses, dissertações e revistas nacionais)
 - [ ] Acórdãos do STJ, pelo portal de dados abertos
 - [ ] Base de ligações conferidas por especialistas, para medir os acertos
-- [ ] Interface para quem não usa o terminal
+- [x] Interface para quem não usa o terminal
 
 ## Testes
 
@@ -57,6 +62,9 @@ Não publique a sua chave.
 python3 -m pip install pytest
 python3 -m pytest
 ```
+
+A tela é montada a partir de `tela/`. Depois de alterá-la, rode `python3 tela/montar.py`.
+Com o Node.js instalado, os testes também conferem se a tela e o programa dão o mesmo resultado.
 
 ## Dados e licença
 

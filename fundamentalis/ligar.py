@@ -82,13 +82,19 @@ def _afinidades(consulta, obras):
     return saida
 
 
-def ligar(julgado, fonte, foco="", avisar=lambda m: None, max_tema=10):
+def _sem_subtitulo(titulo):
+    """Título principal, se for específico o bastante para uma segunda busca."""
+    principal = titulo.split(":")[0].strip()
+    return principal if ":" in titulo and len(principal.split()) >= 4 else ""
+
+
+def ligar(julgado, fonte, foco="", avisar=lambda m: None, max_tema=12):
     ligacoes, vistas = [], set()
     alvo = set(termos(foco))
 
     def no_foco(*textos):
         presentes = set(termos(" ".join(t or "" for t in textos)))
-        return any(aparentados(x, y) for x in alvo for y in presentes)
+        return sum(any(aparentados(x, y) for y in presentes) for x in alvo)
 
     for i, ref in enumerate(julgado.doutrina, 1):
         igual = next((l for l in ligacoes if l.referencia.titulo == ref.titulo
@@ -98,8 +104,10 @@ def ligar(julgado, fonte, foco="", avisar=lambda m: None, max_tema=10):
             continue
         avisar(f"Doutrina citada {i}/{len(julgado.doutrina)}: {ref.titulo[:60]}")
         achada = None
-        if ref.tipo != "no prelo" and len(ref.titulo.split()) > 1:
+        if len(ref.titulo.split()) > 1:
             cand = [o for o in fonte.por_titulo(ref.titulo) if mesma_obra(ref, o)]
+            if not cand and (curto := _sem_subtitulo(ref.titulo)):
+                cand = [o for o in fonte.por_titulo(curto) if mesma_obra(ref, o)]
             cand.sort(key=lambda o: (bool(o["pdf"]), semelhanca_titulo(ref.titulo, o["titulo"])), reverse=True)
             achada = cand[0] if cand else None
         if achada:
@@ -108,7 +116,7 @@ def ligar(julgado, fonte, foco="", avisar=lambda m: None, max_tema=10):
         if achada and ref.ano and achada["ano"] and abs(ref.ano - achada["ano"]) > 1:
             motivo += f" Atenção: o STF cita {ref.ano}; a versão localizada é de {achada['ano']}."
         ligacoes.append(Ligacao("citada", achada, motivo, ref,
-                                foco=no_foco(ref.titulo)))
+                                foco=bool(no_foco(ref.titulo))))
 
     avisar("Procurando trabalhos que mencionam o julgado")
     for o in fonte.que_mencionam(julgado):
@@ -121,27 +129,28 @@ def ligar(julgado, fonte, foco="", avisar=lambda m: None, max_tema=10):
             t, mot = "comenta", "O resumo menciona o julgado."
         else:
             t, mot = "indicio", "A busca no texto integral apontou o julgado. Abra o trabalho para conferir."
-        ligacoes.append(Ligacao(t, o, mot, foco=no_foco(o["titulo"], o.get("resumo"))))
+        ligacoes.append(Ligacao(t, o, mot, foco=bool(no_foco(o["titulo"], o.get("resumo")))))
 
     avisar("Procurando trabalhos sobre o mesmo tema")
     consulta = f"{julgado.ementa} {julgado.indexacao}"
     mais_comuns = " ".join(t for t, _ in Counter(termos(julgado.indexacao or julgado.ementa)).most_common(6))
     obras = []
-    for o in fonte.por_tema(foco or mais_comuns) + (fonte.por_tema(mais_comuns) if foco else []):
+    consultas = [c for c in (foco, mais_comuns) if c]
+    for o in [o for c in consultas for o in fonte.por_tema(c)]:
         if o["id"] not in vistas:
             vistas.add(o["id"])
             if menciona(julgado, f"{o['titulo']} . {o.get('resumo', '')}"):
                 ligacoes.append(Ligacao("comenta", o, "O título ou o resumo menciona o julgado.",
-                                        foco=no_foco(o["titulo"], o.get("resumo"))))
+                                        foco=bool(no_foco(o["titulo"], o.get("resumo")))))
             else:
                 obras.append(o)
     temas = []
     for o, (p, comuns) in zip(obras, _afinidades(consulta, obras)):
-        em_foco = no_foco(o["titulo"], o.get("resumo"))
-        if p > 0.05 or em_foco:
+        n = no_foco(o["titulo"], o.get("resumo"))
+        if p > 0.05 or n:
             mot = "Termos em comum com o julgado: " + ", ".join(comuns) + "." if comuns else "Ligado apenas ao foco da pesquisa, não ao julgado."
-            temas.append(Ligacao("tema", o, mot, pontos=p, foco=em_foco))
-    temas.sort(key=lambda l: (l.foco, l.pontos), reverse=True)
+            temas.append(Ligacao("tema", o, mot, pontos=n + p, foco=bool(n)))
+    temas.sort(key=lambda l: l.pontos, reverse=True)
     ligacoes += temas[:max_tema]
     ligacoes.sort(key=lambda l: (ORDEM.index(l.tipo), l.obra is None, not l.foco, -l.pontos))
     return ligacoes

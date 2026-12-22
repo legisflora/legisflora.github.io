@@ -33,6 +33,11 @@ def _citacao(r):
     return r.original
 
 
+def _url(u):
+    """Só links http(s): os metadados vêm de fora."""
+    return e(u) if str(u).lower().startswith(("http://", "https://")) else "#"
+
+
 def _item(l):
     o, r = l.obra, l.referencia
     nome = titulo(o["titulo"]) if o else r.titulo
@@ -46,9 +51,9 @@ def _item(l):
     if o:
         if not r:
             h.append(f'<p class="abnt">{e(referencia(o))}</p>')
-        acesso = [f'<a href="{e(o["pdf"])}">PDF aberto</a>'] if o["pdf"] else []
+        acesso = [f'<a href="{_url(o["pdf"])}">PDF aberto</a>'] if o["pdf"] else []
         if o["link"]:
-            acesso.append(f'<a href="{e(o["link"])}">Página da obra</a>')
+            acesso.append(f'<a href="{_url(o["link"])}">Página da obra</a>')
         if o.get("licenca"):
             acesso.append(e(o["licenca"].upper()))
         h.append(f'<p class="pdf">{" · ".join(acesso)}</p>')

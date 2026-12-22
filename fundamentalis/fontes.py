@@ -65,10 +65,13 @@ class OpenAlex:
         return self._get(filter=f"title.search:{limpo}", **{"per-page": 5})
 
     def que_mencionam(self, julgado):
-        return self._get(search=f'"{julgado.nome}"', **{"per-page": 25})
+        com_ponto = f"{int(julgado.numero):,}".replace(",", ".")
+        busca = " OR ".join(dict.fromkeys(f'"{julgado.classe} {n}"' for n in (julgado.numero, com_ponto)))
+        return self._get(search=busca, **{"per-page": 25})
 
     def por_tema(self, consulta):
-        return self._get(search=consulta, filter="language:pt", **{"per-page": 25})
+        # 33 = Ciências Sociais, onde o OpenAlex classifica o Direito
+        return self._get(search=consulta, filter="language:pt,topics.field.id:33", **{"per-page": 25})
 
 
 class Catalogo:
