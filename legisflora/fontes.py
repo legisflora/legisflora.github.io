@@ -29,7 +29,7 @@ def _resumo(indice):
 
 
 def converter(w):
-    """Registro do OpenAlex -> obra no formato do Fundamentalis."""
+    """Registro do OpenAlex -> obra no formato do Legisflora."""
     oa, pr = w.get("best_oa_location") or {}, w.get("primary_location") or {}
     local = oa or pr
     return {
@@ -53,7 +53,7 @@ class OpenAlex:
         if self.chave:
             params["api_key"] = self.chave
         url = API + "?" + urllib.parse.urlencode({**params, "select": CAMPOS})
-        req = urllib.request.Request(url, headers={"User-Agent": "fundamentalis/0.1"})
+        req = urllib.request.Request(url, headers={"User-Agent": "legisflora/0.1"})
         for tentativa in range(3):
             try:
                 time.sleep(self.pausa)

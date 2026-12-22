@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from fundamentalis.abnt import referencia
-from fundamentalis.ficha import ler
-from fundamentalis.fontes import Catalogo, consulta_de_titulo
-from fundamentalis.ligar import ligar
+from legisflora.abnt import referencia
+from legisflora.ficha import ler
+from legisflora.fontes import Catalogo, consulta_de_titulo
+from legisflora.ligar import ligar
 
 RAIZ = Path(__file__).parent.parent
 FOCO = "consentimento algoritmo consumidor"
@@ -44,7 +44,7 @@ def test_javascript_igual_ao_python():
 def test_pagina_publicada_esta_atualizada():
     sys.path.insert(0, str(RAIZ / "tela"))
     from montar import montar
-    assert (RAIZ / "fundamentalis.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"
+    assert (RAIZ / "legisflora.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"
 
 
 JS_TEMA = r"""

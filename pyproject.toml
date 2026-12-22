@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fundamentalis"
+name = "legisflora"
 version = "0.1.0"
 description = "Parte de um julgado brasileiro e encontra a doutrina ligada a ele"
 readme = "README.md"
@@ -12,10 +12,10 @@ license = {text = "MIT"}
 authors = [{name = "Breno Oto da Silva"}]
 
 [project.scripts]
-fundamentalis = "fundamentalis.cli:main"
+legisflora = "legisflora.cli:main"
 
 [tool.setuptools]
-packages = ["fundamentalis"]
+packages = ["legisflora"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

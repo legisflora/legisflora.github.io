@@ -1,4 +1,4 @@
-/* Motor do Fundamentalis no navegador. Espelha os módulos Python; tests/ compara os dois. */
+/* Motor do Legisflora no navegador. Espelha os módulos Python; tests/ compara os dois. */
 const Motor = (() => {
   const M = "A-ZÀ-ÖØ-Þ";
   const SOBRENOME = `[${M}][${M}'’\\-]+(?: (?:[${M}][${M}'’\\-]+))*`;

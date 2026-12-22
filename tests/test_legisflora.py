@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from fundamentalis.abnt import autor, referencia
-from fundamentalis.cli import main
-from fundamentalis.ficha import Julgado, ler
-from fundamentalis.fontes import Catalogo, converter
-from fundamentalis.ligar import ligar, menciona, mesma_obra
-from fundamentalis.referencias import Referencia, separar
+from legisflora.abnt import autor, referencia
+from legisflora.cli import main
+from legisflora.ficha import Julgado, ler
+from legisflora.fontes import Catalogo, converter
+from legisflora.ligar import ligar, menciona, mesma_obra
+from legisflora.referencias import Referencia, separar
 
 EX = Path(__file__).parent.parent / "exemplos"
 
@@ -112,7 +112,7 @@ def test_foco_reconhece_familia_de_palavras(ligacoes):
 
 
 def test_copia_traz_o_autor_e_pontuacao_certa(julgado):
-    from fundamentalis.relatorio import _citacao
+    from legisflora.relatorio import _citacao
     r = next(r for r in julgado.doutrina if r.titulo.startswith("Habeas data"))
     assert _citacao(r).startswith("MENDES, Laura Schertel. Habeas data")
     o = {"autores": ["Ana Lima"], "titulo": "Livre escolha?", "ano": 2020, "link": None}

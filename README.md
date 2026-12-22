@@ -1,4 +1,4 @@
-# Fundamentalis
+# Legisflora
 
 **Pesquisa um tema jurídico e liga doutrina e jurisprudência brasileiras**, dizendo sempre *por que* cada resultado aparece.
 
@@ -6,7 +6,7 @@ Comece pelo tema ("obsolescência programada") ou por um julgado ("ADI 6387").
 
 > Versão 0.1, experimental.
 
-**[▶ Abrir a ferramenta no navegador](https://htmlpreview.github.io/?https://github.com/brenooto/fundamentalis/blob/main/fundamentalis.html)**
+**[▶ Abrir a ferramenta no navegador](https://htmlpreview.github.io/?https://github.com/brenooto/legisflora/blob/main/legisflora.html)**
 
 | Tipo de ligação | O que significa | Confiança |
 |---|---|---|
@@ -17,7 +17,7 @@ Comece pelo tema ("obsolescência programada") ou por um julgado ("ADI 6387").
 
 ## Use no navegador
 
-Use o link acima ou baixe [`fundamentalis.html`](https://raw.githubusercontent.com/brenooto/fundamentalis/main/fundamentalis.html) e abra com dois cliques. Não há nada para instalar.
+Use o link acima ou baixe [`legisflora.html`](https://raw.githubusercontent.com/brenooto/legisflora/main/legisflora.html) e abra com dois cliques. Não há nada para instalar.
 
 - **Só o tema:** traz a doutrina, os julgados que ela menciona, expressões equivalentes e links para a pesquisa do STJ e do STF já preenchida.
 - **Com um julgado:** traz a doutrina ligada a ele. Colando a ficha do STF, aparecem também as obras citadas pelos ministros.
@@ -29,7 +29,7 @@ As expressões equivalentes ficam em [`tela/sinonimos.json`](tela/sinonimos.json
 Requer Python 3.10 ou mais recente. Não há nada para instalar.
 
 ```
-python3 -m fundamentalis exemplos/adi-6387.txt --catalogo exemplos/catalogo.json --foco "consentimento algoritmo consumidor"
+python3 -m legisflora exemplos/adi-6387.txt --catalogo exemplos/catalogo.json --foco "consentimento algoritmo consumidor"
 ```
 
 Abra o `relatorio.html` gerado. O exemplo é a ADI 6387 (STF, 2020), com metadados reais.
@@ -42,7 +42,7 @@ Abra o `relatorio.html` gerado. O exemplo é a ADI 6387 (STF, 2020), com metadad
 
 ```
 export OPENALEX_API_KEY="sua-chave"
-python3 -m fundamentalis meu-julgado.txt --foco "termos da sua pesquisa"
+python3 -m legisflora meu-julgado.txt --foco "termos da sua pesquisa"
 ```
 
 Não publique a sua chave.

@@ -1,22 +1,9 @@
-"""Junta modelo, motor e exemplo num só arquivo: fundamentalis.html. Uso: python3 tela/montar.py"""
+"""Junta modelo, motor e exemplo num só arquivo: legisflora.html. Uso: python3 tela/montar.py"""
 import base64
 import json
-import math
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-
-
-def feixe(n=110):
-    """Fundo da tela: linhas que saem juntas de um ponto (o julgado) e se abrem (a doutrina)."""
-    linhas = []
-    for i in range(n):
-        t = i / (n - 1)
-        a = f"M{1500 - 90 * t:.0f} {-40 + 150 * t:.0f}C{1290 - 330 * t:.0f} {60 + 420 * math.sin(math.pi * t):.0f} {1010 + 330 * t:.0f} {330 + 90 * t:.0f}"
-        b = f"{640 + 860 * t:.0f} {960 - 330 * t * t:.0f}"
-        linhas.append(f'<path d="{a} {b}" opacity="{.07 + .3 * math.sin(math.pi * t) ** 6 + .16 * t ** 5:.2f}"/>')
-    return ('<svg class="feixe" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">'
-            + "".join(linhas) + "</svg>")
 
 
 def montar():
@@ -28,11 +15,11 @@ def montar():
     estilo = (ler("tela/estilo.css").replace("/*FONTE*/", fonte("InterTight"))
               .replace("/*FONTE-TITULO*/", fonte("InstrumentSerif")))
     return (ler("tela/modelo.html").replace("/*ESTILO*/", estilo)
-            .replace("<!--FEIXE-->", feixe()).replace("/*MOTOR*/", ler("tela/motor.js"))
+            .replace("<!--IPE-->", ler("tela/ipe.svg")).replace("/*MOTOR*/", ler("tela/motor.js"))
             .replace("/*EXEMPLO*/null", dados)
             .replace("/*SINONIMOS*/[]", json.dumps(json.loads(ler("tela/sinonimos.json")), ensure_ascii=False)))
 
 
 if __name__ == "__main__":
-    (RAIZ / "fundamentalis.html").write_text(montar(), encoding="utf-8")
-    print("fundamentalis.html atualizado")
+    (RAIZ / "legisflora.html").write_text(montar(), encoding="utf-8")
+    print("legisflora.html atualizado")

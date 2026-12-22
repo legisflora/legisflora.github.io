@@ -1,4 +1,4 @@
-"""Uso: python3 -m fundamentalis ficha.txt --foco "consentimento algoritmo consumidor" """
+"""Uso: python3 -m legisflora ficha.txt --foco "consentimento algoritmo consumidor" """
 import argparse
 import json
 import sys
@@ -10,7 +10,7 @@ from .relatorio import SECOES, html
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="fundamentalis", description="Parte de um julgado e encontra a doutrina ligada a ele.")
+    p = argparse.ArgumentParser(prog="legisflora", description="Parte de um julgado e encontra a doutrina ligada a ele.")
     p.add_argument("ficha", help="arquivo .txt com a ficha copiada da página do STF")
     p.add_argument("--foco", default="", help="termos da sua pesquisa, para destacar o que interessa")
     p.add_argument("--catalogo", help="usa um catálogo JSON local em vez da internet")
