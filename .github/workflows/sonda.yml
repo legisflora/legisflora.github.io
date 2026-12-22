@@ -1,5 +1,6 @@
 name: sonda-stj
 on: {push: {branches: [sonda-stj]}}
+permissions: {contents: write}
 jobs:
   ver:
     runs-on: ubuntu-latest
@@ -8,4 +9,10 @@ jobs:
       - uses: actions/cache@v4
         with: {path: stj, key: stj-2026-12b}
       - run: python3 dados/baixar_stj.py stj
-      - run: du -sh stj/*; python3 dados/medir.py stj || true
+      - run: |
+          rm -f stj/segunda-secao/*.parcial; python3 dados/montar_stj.py stj
+          du -sh docs/dados/*; ls -S -l docs/dados/i | sed -n 2,6p; ls -S -l docs/dados/j | sed -n 2,4p
+          tar cz docs/dados | wc -c
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout --orphan dados-stj; git rm -rqf --cached .; git add -f docs/dados; git commit -qm "Dados do STJ"; git push -qf origin dados-stj

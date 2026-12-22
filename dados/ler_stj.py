@@ -17,7 +17,8 @@ def abrir(texto, nome=""):
                 raise
             if not reparos:
                 print("defeito:", nome, repr(texto[max(0, e.pos - 120):e.pos + 60]))
-            texto = texto[:e.pos] + "," + texto[e.pos:]
+            sobra = texto[e.pos] == "}"                                    # chave repetida; senão, falta a vírgula
+            texto = texto[:e.pos] + ("" if sobra else ",") + texto[e.pos + sobra:]
             reparos += 1
 
 
