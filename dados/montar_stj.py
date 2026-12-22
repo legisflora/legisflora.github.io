@@ -1,6 +1,6 @@
 """Prepara os recursos especiais do STJ para a página: docs/dados/. Uso: python3 dados/montar_stj.py PASTA
 
-docs/dados/j/NNN.json  acórdãos cujo número termina em NNN: {numero: [[relator, órgão, julgamento, publicação, uf, ementa], ...]}
+docs/dados/j/NNN.json  acórdãos cujo número termina em NNN: {numero: [[relator, órgão, julgamento, publicação, uf, ementa, notas], ...]}
 docs/dados/i/NNNN.json índice de palavras: {palavra: números em base 36, por diferença; número*2+1 = está no cabeçalho}
 docs/dados/sobre.json  data e contagem"""
 import json
@@ -100,6 +100,12 @@ def publicacao(s):
     return f"{veiculo} de {certos[0][1]}"
 
 
+def notas(v):
+    """Notas do STJ, como "Veja os EDcl no REsp 1734541-SE que foram acolhidos com efeitos modificativos."."""
+    v = " ".join(map(str, v)) if isinstance(v, list) else str(v or "")
+    return re.sub(r"\s+", " ", re.sub(r"<<|>>", "", v)).strip()
+
+
 def estados(regs):
     votos = defaultdict(Counter)
     for x in regs:
@@ -131,7 +137,9 @@ def montar(regs, destino):
         d = re.sub(r"\D", "", x.get("dataDecisao") or "")
         julg = f"{d[6:8]}/{d[4:6]}/{d[:4]}" if len(d) == 8 else ""
         ps = paragrafos(x["ementa"])
-        por_numero[n].append([nome(x["ministroRelator"]), nome(x["nomeOrgaoJulgador"]), julg, publicacao(x.get("dataPublicacao")), ufs.get(n, ""), "\n".join(ps)])
+        por_numero[n].append([nome(x["ministroRelator"]), nome(x["nomeOrgaoJulgador"]), julg, publicacao(x.get("dataPublicacao")), ufs.get(n, ""), "\n".join(ps), notas(x.get("notas"))])
+        cont["com_notas"] += bool(por_numero[n][-1][6])
+        cont["alterados"] += "modificativ" in por_numero[n][-1][6]
         cont["acordaos"] += 1
         cont["com_uf"] += n in ufs
         cont["sem_publicacao"] += not por_numero[n][-1][3]
@@ -187,4 +195,6 @@ if __name__ == "__main__":
     regs = list(registros(sys.argv[1]).values())
     sobre, cont, por = montar(regs, RAIZ / "docs/dados")
     print(sobre, dict(cont))
-    print(Counter(a[0] for l in por.values() for a in l).most_common(400))
+    ns = [a[6] for l in por.values() for a in l if a[6]]
+    print(Counter(re.sub(r"\d[\d.,]*", "9", x)[:90] for x in ns).most_common(60))
+    print("tamanho das notas", sum(map(len, ns)))
