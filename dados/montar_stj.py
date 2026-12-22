@@ -58,7 +58,8 @@ def paragrafos(ementa):
             fechou = re.search(r"[.;:!?)\"”]$", anterior) and not re.search(r"(?i)\b(n|nº|art|arts|min|rel|fls?|súmulas?|inc|c)\.?$", anterior)
             m = re.match(r"(\d{1,2})(?:\.\d+)*\s*[.)\-–ª]", x)
             coube = len(anterior) + 1 + len(x.split()[0]) <= largura - 1
-            if fechou and m and int(m[1]) in (ultimo, ultimo + 1):
+            titulo = re.match(r"[IVX]+\s*[.\-–]", anterior) and anterior.isupper()
+            if (fechou or titulo) and m and int(m[1]) in (ultimo, ultimo + 1):
                 novo = True
             elif fechou and coube and re.match(r"[A-ZÀ-Ý0-9\"“(-]|[a-z]\)", x) and anterior[-1] != ")":
                 novo = True
@@ -74,7 +75,8 @@ def paragrafos(ementa):
 
 
 def nome(s):
-    s = re.sub(r"\s+", " ", s or "").strip()
+    s = re.sub(r"\(ER [\d/]+\)|\s+", " ", s or "").strip()
+    s = s.replace("SECAO", "SEÇÃO").replace("SALVIO DE", "SÁLVIO DE")
     sigla = r"^(TJ|TRF|TRT|STF|STJ|[A-Z]{2}|TJ/?[A-Z]{2})\W*$"
     dentro = False
     saida = []
