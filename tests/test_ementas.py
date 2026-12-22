@@ -29,6 +29,12 @@ def test_paragrafos_nao_quebram_em_numero_de_sumula():
     assert paragrafos("DIREITO CIVIL.\nI. CASO EM EXAME\n1. Recurso especial.") == ["DIREITO CIVIL.", "I. CASO EM EXAME", "1. Recurso especial."]
 
 
+def test_itens_colados_sao_separados():
+    assert paragrafos("DIREITO CIVIL. RECURSO PROVIDO.1. O exercício. Lei 8.078.2. No caso.3. Provido.") == \
+        ["DIREITO CIVIL. RECURSO PROVIDO.", "1. O exercício. Lei 8.078.2. No caso.3. Provido."]
+    assert paragrafos("RECURSO PROVIDO.1. O caso.2. Provido.") == ["RECURSO PROVIDO.", "1. O caso.", "2. Provido."]
+
+
 def test_campos_da_citacao():
     assert nome("LÁZARO GUIMARÃES (DESEMBARGADOR CONVOCADO DO TRF 5ª REGIÃO)") == "Lázaro Guimarães (Desembargador Convocado do TRF 5ª Região)"
     assert publicacao("REPDJE     DATA:04/02/2020\nDJE        DATA:01/01/2020") == "DJe de 01/01/2020"

@@ -71,7 +71,24 @@ def paragrafos(ementa):
         else:
             saida[-1] += " " + x
         anterior = x
-    return [re.sub(r"\s+", " ", p) for p in saida]
+    return descolar([re.sub(r"\s+", " ", p) for p in saida])
+
+
+def descolar(ps):
+    """Alguns acórdãos vêm com os itens colados: "RECURSO PROVIDO.1. O exercício..."."""
+    saida, ultimo = [], 0
+    for p in ps:
+        m = re.match(r"(\d{1,2})\s*[.)\-–]", p)
+        if m:
+            ultimo = int(m[1])
+        while True:
+            m = re.search(rf"(?<=[A-Za-zÀ-ÿ)\"”][.;:]){ultimo + 1}\s?\.\s?(?=[A-ZÀ-Ý\"“])", p)
+            if not m:
+                break
+            saida.append(p[:m.start()].strip())
+            p, ultimo = p[m.start():], ultimo + 1
+        saida.append(p)
+    return saida
 
 
 def nome(s):
