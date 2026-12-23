@@ -1,5 +1,7 @@
 """A tela (JavaScript) e o programa (Python) têm de dar o mesmo resultado."""
+import base64
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -45,6 +47,26 @@ def test_pagina_publicada_esta_atualizada():
     sys.path.insert(0, str(RAIZ / "tela"))
     from montar import montar
     assert (RAIZ / "docs/index.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"
+
+
+def test_pesquisa_com_italico_disponivel_offline():
+    pagina = (RAIZ / "docs/index.html").read_text(encoding="utf-8")
+    fonte = (RAIZ / "tela/fontes/InstrumentSerif-Italic-latin.woff2").read_bytes()
+    assert "data:font/woff2;base64," + base64.b64encode(fonte).decode() in pagina
+    formulario = pagina.split('<form id="f"', 1)[1].split("</form>", 1)[0]
+    assert '<label for="foco"' in formulario
+    assert "<em>Doutrina</em>" in formulario and "<em>jurisprudência</em>" in formulario
+    assert formulario.count("obsolescência programada") == 1
+
+
+def test_ipe_na_abertura_e_cantos_retos():
+    pagina = (RAIZ / "docs/index.html").read_text(encoding="utf-8")
+    ipe = (RAIZ / "tela/ipe.svg").read_text(encoding="utf-8")
+    petalas = (RAIZ / "tela/petalas.js").read_text(encoding="utf-8")
+    assert ipe in pagina.split("<main>", 1)[0] and petalas in pagina
+    estilo = pagina.split("<style>", 1)[1].split("</style>", 1)[0]
+    raios = re.findall(r"border-radius:\s*([^;}]+)", estilo)
+    assert raios and all(raio == "0" for raio in raios)
 
 
 JS_TEMA = r"""
