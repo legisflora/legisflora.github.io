@@ -90,6 +90,4 @@ python3 tela/montar.py
 
 ## Dados e licença
 
-Código sob licença MIT. Metadados do [OpenAlex](https://openalex.org) (CC0). Ementas do Superior Tribunal de Justiça, Portal de Dados Abertos (CC BY). O projeto não redistribui PDFs. A tela usa Inter Tight e Instrument Serif. O logotipo foi desenhado a partir de Newsreader. As três fontes usam a SIL Open Font License (textos em [`tela/fontes/`](tela/fontes/)).
-
-O arquivo `tela/galeria.webp` reúne as três imagens ilustrativas da capa, geradas para o projeto. A página incorpora a galeria, o logotipo e as fontes no próprio HTML.
+Código sob licença MIT. Metadados do [OpenAlex](https://openalex.org) (CC0). Ementas do Superior Tribunal de Justiça, Portal de Dados Abertos (CC BY). O projeto não redistribui PDFs. A tela usa as fontes Inter Tight e Instrument Serif, sob a SIL Open Font License (textos em [`tela/fontes/`](tela/fontes/)).

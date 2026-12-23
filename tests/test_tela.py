@@ -1,6 +1,7 @@
 """A tela (JavaScript) e o programa (Python) têm de dar o mesmo resultado."""
 import base64
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -54,21 +55,18 @@ def test_pesquisa_com_italico_disponivel_offline():
     assert "data:font/woff2;base64," + base64.b64encode(fonte).decode() in pagina
     formulario = pagina.split('<form id="f"', 1)[1].split("</form>", 1)[0]
     assert '<label for="foco"' in formulario
-    assert "<em>doutrina</em>" in formulario and "<em>jurisprudência</em>" in formulario
+    assert "<em>Doutrina</em>" in formulario and "<em>jurisprudência</em>" in formulario
     assert formulario.count("obsolescência programada") == 1
 
 
-def test_galeria_e_acervo_no_html_autonomo():
+def test_ipe_na_abertura_e_cantos_retos():
     pagina = (RAIZ / "docs/index.html").read_text(encoding="utf-8")
-    arte = (RAIZ / "tela/galeria.webp").read_bytes()
-    marca = (RAIZ / "tela/legisflora.svg").read_text(encoding="utf-8")
-    sobre = json.loads((RAIZ / "docs/dados/sobre.json").read_text(encoding="utf-8"))
-    assert pagina.count("data:image/webp;base64," + base64.b64encode(arte).decode()) == 1
-    assert marca in pagina and '<use href="#letras"' in pagina
-    galeria = pagina.split('<section class="galeria ', 1)[1].split("</section>", 1)[0]
-    assert galeria.count("data-assunto=") == 2 and 'id="caso"' in galeria
-    assert f'{sobre["acordaos"]:,}'.replace(",", ".") + " acórdãos" in pagina
-    assert sobre["ate"] in pagina
+    ipe = (RAIZ / "tela/ipe.svg").read_text(encoding="utf-8")
+    petalas = (RAIZ / "tela/petalas.js").read_text(encoding="utf-8")
+    assert ipe in pagina.split("<main>", 1)[0] and petalas in pagina
+    estilo = pagina.split("<style>", 1)[1].split("</style>", 1)[0]
+    raios = re.findall(r"border-radius:\s*([^;}]+)", estilo)
+    assert raios and all(raio == "0" for raio in raios)
 
 
 JS_TEMA = r"""
