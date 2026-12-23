@@ -121,7 +121,7 @@ footer{background:var(--vinho);color:var(--papel);padding:var(--margem) 0 1.2vw}
 #saida:empty{display:none}
 #saida:not(:empty)~.galeria,#andamento:not([hidden])~.galeria{display:none}
 #saida{border-top:1px solid var(--tinta);padding:32px 0 clamp(80px,10vw,168px);overflow-wrap:anywhere}
-#saida>h2{max-width:24ch;font-size:clamp(2.8rem,5.9vw,7rem);line-height:1.02;margin:28px 0 24px;letter-spacing:-.02em}
+#saida>h2{max-width:32ch;font-size:clamp(2.8rem,5.9vw,7rem);line-height:1.02;margin:28px 0 24px;letter-spacing:-.02em;text-wrap:balance}
 .topo-resultado{display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;font-size:.8rem}
 .voltar,#parar,#mais{min-height:40px}
 #saida>:is(p,div.aviso,details){max-width:56rem;margin-bottom:8px}

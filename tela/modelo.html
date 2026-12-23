@@ -159,7 +159,6 @@ ${acs.map(a => `${acs.length > 1 ? `<p class="meta">Acórdão de ${e(a.julgament
 ${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}" data-ir="s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
 <p class="filtros ui nao-imprime">${foco ? '<label><input type="checkbox" data-c="so"> Só o que está no tema</label>' : ""}<label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>` : res.erro ? "" : "<p>Nada encontrado. Experimente informar outras palavras no tema.</p>"}
 ${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p><div class="grade">${g(t).map(item).join("")}</div></section>`).join("")}`;
-  $("saida").focus({ preventScroll: true }); descer($("saida"));
 }
 function mostrarTema(tema, r, s) {
   const rel = Motor.relacionadas(tema, SINONIMOS), n = r.obras.length;
@@ -180,7 +179,6 @@ ${r.julgados.map(j => { const onde = `<p class="motivo">Mencionado em: ${j.obras
 <section id="s-dout"><h2>Doutrina</h2>
 ${n ? `<p class="fraca">${n < r.total ? `Os ${n} mais relevantes de ${r.total.toLocaleString("pt-BR")} trabalhos encontrados.` : `${n} ${n === 1 ? "trabalho encontrado" : "trabalhos encontrados"}.`}</p>
 <p class="filtros ui nao-imprime"><label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p><div class="grade">${r.obras.map(item).join("")}</div>` : r.erro ? "" : "<p>Nada encontrado. Use menos palavras ou experimente outra expressão.</p>"}</section>`;
-  $("saida").focus({ preventScroll: true }); descer($("saida"));
 }
 $("saida").addEventListener("change", ev => { const c = ev.target.dataset.c; if (c) $("saida").classList.toggle(c, ev.target.checked); });
 $("saida").addEventListener("click", async ev => {
@@ -212,8 +210,14 @@ async function rodar(tarefa) {
   $("erro").hidden = true; $("saida").innerHTML = ""; ocupado(true);
   $("andamento").scrollIntoView({ block: "center" });
   try { await tarefa((p, m) => { $("barra").value = p; $("passo").textContent = m; }); }
-  catch (x) { if (x.name !== "AbortError") { falha(x.message); console.error(x); } }
+  catch (x) {
+    if (x.name !== "AbortError") { falha(x.message); console.error(x); }
+    return;
+  }
   finally { ocupado(false); }
+  // A barra de progresso ocupa espaço acima dos resultados até ser recolhida.
+  $("saida").focus({ preventScroll: true });
+  descer($("saida"));
 }
 const buscar = (j, fonte, foco, nota) => rodar(async av => {
   const acs = j.classe === "REsp" ? acervo().porNumero(+j.numero).catch(x => { if (x.name === "AbortError") throw x; return []; }) : [];
