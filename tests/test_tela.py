@@ -1,4 +1,5 @@
 """A tela (JavaScript) e o programa (Python) têm de dar o mesmo resultado."""
+import base64
 import json
 import shutil
 import subprocess
@@ -45,6 +46,16 @@ def test_pagina_publicada_esta_atualizada():
     sys.path.insert(0, str(RAIZ / "tela"))
     from montar import montar
     assert (RAIZ / "docs/index.html").read_text(encoding="utf-8") == montar(), "rode: python3 tela/montar.py"
+
+
+def test_pesquisa_com_italico_disponivel_offline():
+    pagina = (RAIZ / "docs/index.html").read_text(encoding="utf-8")
+    fonte = (RAIZ / "tela/fontes/InstrumentSerif-Italic-latin.woff2").read_bytes()
+    assert "data:font/woff2;base64," + base64.b64encode(fonte).decode() in pagina
+    formulario = pagina.split('<form id="f"', 1)[1].split("</form>", 1)[0]
+    assert '<label for="foco"' in formulario
+    assert "<em>doutrina</em>" in formulario and "<em>jurisprudência</em>" in formulario
+    assert formulario.count("obsolescência programada") == 1
 
 
 JS_TEMA = r"""

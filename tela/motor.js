@@ -172,7 +172,7 @@ const Motor = (() => {
         catch (x) { if (x.name === "AbortError") throw x; throw new ErroDeFonte("Não consegui falar com a base de artigos (OpenAlex). Confira a internet; a rede do escritório pode estar bloqueando o acesso."); }
         if (r.ok) { const d = await r.json(), l = d.results.map(converter); l.total = d.meta ? d.meta.count : l.length; return l; }
         if (r.status === 429 && t < 2) { await new Promise(ok => setTimeout(ok, 1500 * (t + 1))); continue; }
-        if (r.status === 429) throw new ErroDeFonte("O limite gratuito de buscas de hoje acabou. Tente amanhã ou use uma chave gratuita (veja “Mais opções”).");
+        if (r.status === 429) throw new ErroDeFonte("O limite gratuito de buscas de hoje acabou. Tente amanhã ou use uma chave gratuita (veja “Opções”).");
         if (r.status === 401 || r.status === 403) throw new ErroDeFonte("A base de artigos recusou o acesso. Se você informou uma chave, confira se ela está certa.");
         throw new ErroDeFonte(`A base de artigos respondeu com erro ${r.status}. Tente de novo em alguns minutos.`);
       }
