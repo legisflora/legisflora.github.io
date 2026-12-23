@@ -2,44 +2,95 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f1e0d8">
 <title>Legisflora</title>
 <style>/*ESTILO*/</style>
 </head>
-<body><!--IPE-->
+<body id="inicio">
+<header class="nao-imprime">
+  <h1 class="marca"><span class="sr">Legisflora</span><!--MARCA--></h1>
+</header>
 <main>
-<header class="nao-imprime"><h1>Legisflora</h1></header>
 <form id="f" autocomplete="off">
   <div class="atalhos" role="group" aria-label="Atalhos de pesquisa">
     <button type="button" id="tema" aria-controls="foco">Tema</button>
     <button type="button" id="julgado" aria-controls="dj" aria-expanded="false">Julgado</button>
+    <svg class="selo" viewBox="0 0 72 46" aria-hidden="true">
+      <ellipse cx="36" cy="23" rx="34" ry="21" fill="none" stroke="currentColor"/>
+      <text x="19" y="33" font-size="37" font-family="Instrument Serif" fill="currentColor">L</text>
+      <text x="33" y="34" font-size="41" font-family="Instrument Serif" font-style="italic" fill="currentColor">f</text>
+    </svg>
     <button type="button" id="exemplo" aria-label="Exemplo com julgado">Exemplo</button>
     <button type="button" id="opcoes" aria-controls="config" aria-expanded="false">Opções</button>
   </div>
-  <div class="campo">
+  <div class="abertura">
     <label for="foco" class="chamada">Encontre <em>doutrina</em> <span>e <em>jurisprudência</em></span> <span>por tema ou julgado.</span></label>
-    <input id="foco" type="text" placeholder="obsolescência programada">
+    <div class="busca">
+      <input id="foco" type="text" placeholder="obsolescência programada" enterkeyhint="search">
+      <button type="submit" id="ir">Pesquisar <svg aria-hidden="true" viewBox="0 0 46 18"><path d="M0 9H44M36 1L44 9 36 17"/></svg></button>
+    </div>
   </div>
-  <div id="dj" hidden>
-    <div class="campo"><label for="num">Número do julgado</label>
-      <p class="dica">Classe e número. Exemplo: ADI 6387 ou REsp 984106</p>
-      <input id="num" type="text"></div>
-    <div class="campo"><label for="ficha">Ficha do STF <span class="fraca">(opcional: traz a doutrina citada pelos ministros)</span></label>
-      <ol class="ui"><li><button type="button" id="stf">Abrir o julgado no STF</button></li>
-        <li>Lá, clique no nome do julgado, em azul.</li><li>Tecle Ctrl + A e Ctrl + C (no Mac, Command).</li><li>Volte aqui, clique no quadro e tecle Ctrl + V.</li></ol>
-      <textarea id="ficha" placeholder="Cole aqui"></textarea></div>
+  <div id="dj" class="painel" hidden>
+    <div>
+      <label for="num">Número do julgado</label>
+      <input id="num" type="text" placeholder="ADI 6387 ou REsp 984106">
+      <button type="button" id="stf">Abrir o julgado no STF</button>
+    </div>
+    <div>
+      <label for="ficha">Ficha do STF <span class="fraca">(opcional)</span></label>
+      <p class="dica">Para incluir a doutrina citada pelos ministros, abra o julgado no STF, clique no nome em azul e copie a página inteira.</p>
+      <textarea id="ficha" placeholder="Cole a ficha aqui"></textarea>
+      <button type="submit" id="consultar">Pesquisar julgado →</button>
+    </div>
   </div>
-  <div id="config" class="campo" hidden>
-    <label for="chave">Chave do OpenAlex</label><p class="dica">Só é necessária se o limite gratuito do dia acabar. Crie a sua em <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org</a>. Ela não fica salva nesta página.</p>
-    <input id="chave" type="password" autocomplete="off">
+  <div id="config" class="painel" hidden>
+    <label for="chave">Chave do OpenAlex</label>
+    <div>
+      <p class="dica">Se atingir o limite diário, crie uma chave gratuita no <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">OpenAlex</a>. A chave não fica salva nesta página.</p>
+      <input id="chave" type="password" autocomplete="off" placeholder="Cole a chave aqui">
+    </div>
   </div>
-  <button type="submit" id="ir">Pesquisar</button>
 </form>
 <div id="erro" class="aviso" role="alert" hidden></div>
-<div id="andamento" class="ui" hidden><progress id="barra" max="1" value="0" aria-label="Andamento da busca"></progress><p id="passo" class="meta"></p><button type="button" id="parar">Cancelar</button></div>
+<div id="andamento" hidden><progress id="barra" max="1" value="0" aria-label="Andamento da busca"></progress><p id="passo" class="meta" role="status"></p><button type="button" id="parar">Cancelar</button></div>
 <div id="saida" tabindex="-1"></div>
-<footer class="fraca ui nao-imprime" style="margin-top:50px;font-size:.88rem"><p>As ligações são automáticas: confira antes de citar. Não encontrar uma obra não prova que ela não exista.</p>
-<p>Os artigos vêm do <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>, que recebe os termos buscados. As ementas vêm dos <a href="https://dadosabertos.web.stj.jus.br" target="_blank" rel="noopener">dados abertos do STJ</a> e cobrem os recursos especiais da Segunda Seção e da Terceira e Quarta Turmas até <!--ATE-->. A ficha colada não sai do seu navegador, exceto os títulos e palavras usados na busca. <a href="https://github.com/legisflora/legisflora.github.io" target="_blank" rel="noopener">Código aberto no GitHub</a>.</p></footer>
+<section class="galeria nao-imprime" aria-label="Pesquisas em destaque">
+  <button class="capa botanica" type="button" data-assunto="dano ambiental" aria-label="Pesquisar dano ambiental">
+    <span class="rotulo">Direito ambiental <span class="seta" aria-hidden="true"></span></span>
+    <span class="titulo">Dano <em>ambiental</em></span>
+  </button>
+  <button class="capa livro" type="button" data-assunto="obsolescência programada" aria-label="Pesquisar obsolescência programada">
+    <span class="folha">
+      <span class="rotulo">Consumidor <span class="seta" aria-hidden="true"></span></span>
+      <span class="titulo">Obsolescência <em>programada</em></span>
+    </span>
+  </button>
+  <button class="capa palacio" type="button" id="caso" aria-label="Abrir o exemplo da ADI 6387 sobre proteção de dados">
+    <span class="rotulo">STF &nbsp; / &nbsp; ADI 6387 <span class="seta" aria-hidden="true"></span></span>
+    <span class="titulo">Proteção <em>de dados</em></span>
+  </button>
+</section>
 </main>
+<aside id="fontes" class="fontes nao-imprime" aria-labelledby="titulo-fontes">
+  <div class="jardim" aria-hidden="true"><!--IPE--></div>
+  <div class="acervo">
+    <h2 id="titulo-fontes">Fontes da <em>pesquisa</em></h2>
+    <details><summary>Doutrina</summary>
+      <p>Os artigos vêm do <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>. A pesquisa distingue as obras citadas pelo tribunal, as que comentam o julgado e as que tratam do mesmo tema.</p>
+    </details>
+    <details><summary>Jurisprudência</summary>
+      <p>O acervo reúne <!--TOTAL--> acórdãos dos <a href="https://dadosabertos.web.stj.jus.br" target="_blank" rel="noopener">dados abertos do STJ</a> sobre recursos especiais da Segunda Seção e das Terceira e Quarta Turmas até <!--ATE-->. Para decisões do STF, você pode colar a ficha do julgado.</p>
+    </details>
+    <details><summary>Privacidade</summary>
+      <p>O OpenAlex recebe os termos pesquisados. A ficha que você cola fica no navegador. Apenas os títulos e as palavras usados na busca são enviados.</p>
+    </details>
+    <p class="dica">Confira as ligações antes de citar. A busca é automática e pode deixar de localizar obras relevantes.</p>
+  </div>
+</aside>
+<footer class="nao-imprime">
+  <div class="links"><a href="https://github.com/legisflora/legisflora.github.io" target="_blank" rel="noopener">Código aberto no GitHub ↗</a><a href="#inicio">Voltar ao início ↑</a></div>
+  <div class="marca" aria-hidden="true"><svg viewBox="2 -1476 7435 1949" preserveAspectRatio="none"><use href="#letras"/></svg></div>
+</footer>
 <script>/*MOTOR*/</script>
 <script>/*ACERVO*/</script>
 <script>
@@ -94,11 +145,12 @@ async function copiarEmenta(b) {
   if (!ok) try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([ps.join("\n\n")], { type: "text/plain" }) })]); ok = true; } catch { /* avisa abaixo */ }
   b.textContent = ok ? "Copiada" : "Não foi possível copiar"; setTimeout(() => b.textContent = "Copiar ementa e citação", 1800);
 }
+const cabecalho = titulo => `<div class="topo-resultado nao-imprime"><span>Resultados</span><button type="button" class="voltar" id="nova">Nova pesquisa ↑</button></div><h2>${e(titulo)}</h2>`;
 function mostrar(j, res, foco, nota, acs = []) {
   const g = t => res.ligacoes.filter(l => l.tipo === t), tipos = Motor.ORDEM.filter(t => g(t).length);
   const meta = [j.relator, j.orgao, j.julgamento && `julgado em ${j.julgamento}`].filter(Boolean).map(e).concat(`${ext(j.url || linkJulgado(j.nome), "ver no tribunal")}`).join(" · ");
   $("saida").className = "";
-  $("saida").innerHTML = `<h2 style="font-size:1.6rem">${e(j.titulo)}</h2><p class="meta">${meta}</p>
+  $("saida").innerHTML = `${cabecalho(j.titulo)}<p class="meta">${meta}</p>
 ${foco ? `<p>Tema da pesquisa: <b>${e(foco)}</b></p>` : ""}${nota ? `<p class="fraca">${e(nota)}</p>` : ""}
 ${res.erro ? `<div class="aviso">${e(res.erro)} O resultado abaixo está incompleto.</div>` : ""}
 ${!j.doutrina.length ? `<div class="aviso">${j.ementa ? "Esta ficha não traz o campo Doutrina: ou os ministros não citaram obras, ou foi copiada a lista de resultados em vez da ficha completa." : /REsp$/.test(j.classe) ? "A doutrina citada pelos ministros do STJ ainda não é lida pela ferramenta. Abaixo estão os trabalhos que mencionam o julgado ou tratam do tema." : "Você informou só o número. Para ver também a doutrina citada pelos ministros, cole a ficha do STF em “Julgado”."}</div>` : ""}
@@ -106,33 +158,39 @@ ${j.ementa ? blocoEmenta({ ...j, tribunal: "STF", titulo: j.titulo.replace(/\s+-
 ${acs.map(a => `${acs.length > 1 ? `<p class="meta">Acórdão de ${e(a.julgamento)}</p>` : ""}${notaStj(a)}${blocoEmenta(a)}`).join("")}
 ${tipos.length ? `<nav>${tipos.map(t => `<a href="#s-${t}" data-ir="s-${t}">${SECOES[t][0]} (${g(t).length})</a>`).join("")}</nav>
 <p class="filtros ui nao-imprime">${foco ? '<label><input type="checkbox" data-c="so"> Só o que está no tema</label>' : ""}<label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>` : res.erro ? "" : "<p>Nada encontrado. Experimente informar outras palavras no tema.</p>"}
-${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p>${g(t).map(item).join("")}</section>`).join("")}`;
+${tipos.map(t => `<section id="s-${t}"><h2>${SECOES[t][0]}</h2><p class="fraca">${SECOES[t][1]}</p><div class="grade">${g(t).map(item).join("")}</div></section>`).join("")}`;
   $("saida").focus({ preventScroll: true }); descer($("saida"));
 }
 function mostrarTema(tema, r, s) {
   const rel = Motor.relacionadas(tema, SINONIMOS), n = r.obras.length;
   $("saida").className = "";
-  $("saida").innerHTML = `<h2 style="font-size:1.6rem">${e(tema)}</h2>
+  $("saida").innerHTML = `${cabecalho(tema)}
 ${r.erro ? `<div class="aviso">${e(r.erro)} O resultado abaixo está incompleto.</div>` : ""}
 <nav><a href="#s-juris" data-ir="s-juris">Jurisprudência</a><a href="#s-dout" data-ir="s-dout">Doutrina (${n})</a></nav>
 ${rel.length ? `<div class="nao-imprime"><p class="ui"><b>Outras formas de dizer isso.</b> Os tribunais podem usar palavras diferentes das suas. Pesquise também:</p><p class="fichas">${rel.map(x => `<button type="button" data-tema="${e(x)}">${e(x)}</button>`).join("")}</p></div>` : ""}
 <section id="s-juris"><h2>Jurisprudência</h2>
 ${s.erro ? `<div class="aviso">${e(s.erro)} Use os links dos tribunais abaixo.</div>` : `<p class="fraca">${s.troca ? `Nenhum recurso especial das turmas de direito privado usa “${e(tema)}” na ementa. Estes acórdãos tratam de “${e(s.troca)}”.` : s.total ? `${s.total.toLocaleString("pt-BR")} ${s.total === 1 ? "recurso especial encontrado" : "recursos especiais encontrados"} nas turmas de direito privado do STJ. Primeiro, os que trazem o tema no cabeçalho da ementa.` : "Nenhum recurso especial das turmas de direito privado do STJ traz essas palavras na ementa. Experimente outra expressão."}</p>
-<div id="lista-stj">${s.html}</div>${fila.length ? `<p class="nao-imprime" style="margin-top:28px"><button type="button" id="mais">Mostrar mais</button></p>` : ""}`}
-<h3 style="margin-top:26px">Pesquisar nos tribunais</h3><p class="fraca">Abre a pesquisa oficial de cada tribunal, já preenchida.</p>
+<div id="lista-stj" class="grade">${s.html}</div>${fila.length ? `<p class="nao-imprime" style="margin-top:28px"><button type="button" id="mais">Mostrar mais</button></p>` : ""}`}
+<h3>Pesquisar nos tribunais</h3><p class="fraca">Abre a pesquisa oficial de cada tribunal, já preenchida.</p>
 <table class="ui"><tbody>${[tema, ...rel].map(x => `<tr><td>${e(x)}</td><td>${ext(linkStj(x), "STJ")}</td><td>${ext(linkStf(x), "STF")}</td></tr>`).join("")}</tbody></table>
-${r.julgados.length ? `<h3 style="margin-top:26px">Julgados mencionados pela doutrina</h3><p class="fraca">Aparecem no título ou no resumo de trabalhos sobre o tema. Leia o inteiro teor antes de citar.</p>
+${r.julgados.length ? `<h3>Julgados mencionados pela doutrina</h3><p class="fraca">Aparecem no título ou no resumo de trabalhos sobre o tema. Leia o inteiro teor antes de citar.</p><div class="grade julgados">
 ${r.julgados.map(j => { const onde = `<p class="motivo">Mencionado em: ${j.obras.slice(0, 3).map(o => ext(o.link, e(Motor.titulo(o.titulo)))).join("; ")}${j.obras.length > 3 ? ` e mais ${j.obras.length - 3}` : ""}.</p>`;
   return (s.citados.get(j.nome) || []).map(a => acordao(a, onde)).join("") || `<article><h3>${e(j.nome)}</h3>${onde}
-<p class="pdf">${ext(linkJulgado(j.nome), "Abrir no tribunal")}</p><button type="button" data-julgado="${e(j.nome)}">Ver a doutrina deste julgado</button></article>`; }).join("")}` : `<p class="fraca" style="margin-top:14px">Nenhum título ou resumo encontrado cita número de julgado. Use os links acima.</p>`}</section>
+<p class="pdf">${ext(linkJulgado(j.nome), "Abrir no tribunal")}</p><button type="button" data-julgado="${e(j.nome)}">Ver a doutrina deste julgado</button></article>`; }).join("")}</div>` : `<p class="fraca" style="margin-top:14px">Nenhum título ou resumo encontrado cita número de julgado. Use os links acima.</p>`}</section>
 <section id="s-dout"><h2>Doutrina</h2>
 ${n ? `<p class="fraca">${n < r.total ? `Os ${n} mais relevantes de ${r.total.toLocaleString("pt-BR")} trabalhos encontrados.` : `${n} ${n === 1 ? "trabalho encontrado" : "trabalhos encontrados"}.`}</p>
-<p class="filtros ui nao-imprime"><label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p>${r.obras.map(item).join("")}` : r.erro ? "" : "<p>Nada encontrado. Use menos palavras ou experimente outra expressão.</p>"}</section>`;
+<p class="filtros ui nao-imprime"><label><input type="checkbox" data-c="sopdf"> Só com PDF aberto</label><button type="button" id="imprimir">Imprimir ou salvar em PDF</button></p><div class="grade">${r.obras.map(item).join("")}</div>` : r.erro ? "" : "<p>Nada encontrado. Use menos palavras ou experimente outra expressão.</p>"}</section>`;
   $("saida").focus({ preventScroll: true }); descer($("saida"));
 }
 $("saida").addEventListener("change", ev => { const c = ev.target.dataset.c; if (c) $("saida").classList.toggle(c, ev.target.checked); });
 $("saida").addEventListener("click", async ev => {
   const b = ev.target;
+  if (b.id === "nova") {
+    $("saida").replaceChildren(); $("erro").hidden = true;
+    $("foco").value = $("num").value = $("ficha").value = "";
+    mostrarCampos($("julgado"), false); mostrarCampos($("opcoes"), false);
+    $("foco").focus({ preventScroll: true }); descer($("inicio")); return;
+  }
   if (b.dataset.ir) { ev.preventDefault(); return descer($(b.dataset.ir)); }
   if (b.dataset.tema) { $("foco").value = b.dataset.tema; $("num").value = $("ficha").value = ""; return pesquisar(); }
   if (b.dataset.julgado) { $("num").value = b.dataset.julgado; $("ficha").value = ""; mostrarCampos($("julgado"), true); return pesquisar(); }
@@ -145,12 +203,17 @@ $("saida").addEventListener("click", async ev => {
   b.textContent = ok ? "Copiada" : "Não foi possível copiar"; setTimeout(() => b.textContent = "Copiar referência", 1800);
 });
 let ctl = null;
+const acoes = document.querySelectorAll("#f [type=submit], #exemplo, .capa");
+function ocupado(valor) {
+  $("andamento").hidden = !valor;
+  for (const botao of acoes) botao.disabled = valor;
+}
 async function rodar(tarefa) {
-  $("erro").hidden = true; $("saida").innerHTML = ""; $("andamento").hidden = false; $("ir").disabled = $("exemplo").disabled = true;
+  $("erro").hidden = true; $("saida").innerHTML = ""; ocupado(true);
   $("andamento").scrollIntoView({ block: "center" });
   try { await tarefa((p, m) => { $("barra").value = p; $("passo").textContent = m; }); }
   catch (x) { if (x.name !== "AbortError") { falha(x.message); console.error(x); } }
-  finally { $("andamento").hidden = true; $("ir").disabled = $("exemplo").disabled = false; }
+  finally { ocupado(false); }
 }
 const buscar = (j, fonte, foco, nota) => rodar(async av => {
   const acs = j.classe === "REsp" ? acervo().porNumero(+j.numero).catch(x => { if (x.name === "AbortError") throw x; return []; }) : [];
@@ -179,16 +242,29 @@ function mostrarCampos(botao, abrir, focar = false) {
   botao.setAttribute("aria-expanded", String(abrir));
   if (abrir && focar) painel.querySelector("input").focus();
 }
-$("tema").onclick = () => $("foco").focus();
+$("tema").onclick = () => {
+  mostrarCampos($("julgado"), false);
+  $("foco").focus(); $("foco").select();
+};
 for (const botao of document.querySelectorAll(".atalhos [aria-expanded]")) {
   botao.onclick = () => mostrarCampos(botao, botao.getAttribute("aria-expanded") === "false", true);
 }
 $("exemplo").onclick = () => { $("num").value = "ADI 6387"; $("foco").value = EXEMPLO.foco; $("ficha").value = EXEMPLO.ficha; mostrarCampos($("julgado"), true);
   buscar(Motor.ler(EXEMPLO.ficha), new Motor.Catalogo(EXEMPLO.obras), EXEMPLO.foco, "Exemplo gravado, com parte dos resultados. Para a busca completa, clique em “Pesquisar”."); };
+$("caso").onclick = () => $("exemplo").click();
+for (const capa of document.querySelectorAll("[data-assunto]")) {
+  capa.onclick = () => {
+    mostrarCampos($("julgado"), false);
+    $("foco").value = capa.dataset.assunto;
+    pesquisar();
+  };
+}
 function pesquisar() {
-  let tema = $("foco").value.trim(), num = $("num").value.trim(), j; const ficha = $("ficha").value.trim();
+  if (!$("andamento").hidden) return;
+  let tema = $("foco").value.trim(), num = $("dj").hidden ? "" : $("num").value.trim(), j;
+  const ficha = $("dj").hidden ? "" : $("ficha").value.trim();
   if (!num && !ficha && /^[a-z]{2,6}\s*(n[º°.o]*\s*)?\d[\d.]*$/i.test(tema)) {      // digitou o julgado no campo do tema
-    try { Motor.ler(tema); $("num").value = num = tema; $("foco").value = tema = ""; mostrarCampos($("julgado"), true); } catch { /* é tema mesmo */ }
+    try { Motor.ler(tema); $("ficha").value = ""; $("num").value = num = tema; $("foco").value = tema = ""; mostrarCampos($("julgado"), true); } catch { /* é tema mesmo */ }
   }
   if (!tema && !num && !ficha) { falha("Escreva o que você está pesquisando."); return $("foco").focus(); }
   if (num || ficha) try {

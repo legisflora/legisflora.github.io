@@ -58,6 +58,19 @@ def test_pesquisa_com_italico_disponivel_offline():
     assert formulario.count("obsolescência programada") == 1
 
 
+def test_galeria_e_acervo_no_html_autonomo():
+    pagina = (RAIZ / "docs/index.html").read_text(encoding="utf-8")
+    arte = (RAIZ / "tela/galeria.webp").read_bytes()
+    marca = (RAIZ / "tela/legisflora.svg").read_text(encoding="utf-8")
+    sobre = json.loads((RAIZ / "docs/dados/sobre.json").read_text(encoding="utf-8"))
+    assert pagina.count("data:image/webp;base64," + base64.b64encode(arte).decode()) == 1
+    assert marca in pagina and '<use href="#letras"' in pagina
+    galeria = pagina.split('<section class="galeria ', 1)[1].split("</section>", 1)[0]
+    assert galeria.count("data-assunto=") == 2 and 'id="caso"' in galeria
+    assert f'{sobre["acordaos"]:,}'.replace(",", ".") + " acórdãos" in pagina
+    assert sobre["ate"] in pagina
+
+
 JS_TEMA = r"""
 const M=require('./tela/motor.js'),fs=require('fs');
 const S=JSON.parse(fs.readFileSync('tela/sinonimos.json','utf8'));
